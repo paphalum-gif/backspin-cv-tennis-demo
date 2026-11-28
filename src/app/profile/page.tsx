@@ -1,9 +1,14 @@
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
+import { lineIdentity } from "@/lib/players";
 import ProfileForm from "./ProfileForm";
 
 export default async function ProfilePage() {
   const { user, player } = await requirePlayer();
+  const line =
+    user.app_metadata?.provider === "custom:line" || user.app_metadata?.provider === "line"
+      ? lineIdentity(user)
+      : null;
   return (
     <PlayerShell>
       <div className="eyebrow">SET UP YOUR PROFILE · 1/2</div>
@@ -15,7 +20,7 @@ export default async function ProfilePage() {
         <div className="notice">
           LINE account connected. Your profile is separate from each tournament registration.
         </div>
-        <ProfileForm player={player} fallbackEmail={user.email ?? null} />
+        <ProfileForm player={player} fallbackEmail={user.email ?? null} lineProfile={line} />
       </section>
     </PlayerShell>
   );
