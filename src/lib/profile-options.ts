@@ -54,3 +54,6 @@ export const SKILLS: { key: string; options: string[]; default: string }[] = [
     default: "Can keep the rally going",
   },
 ];
+
+export const SKILL_LEVELS = Array.from({ length: 10 }, (_, i) => String(i + 1));
+export const DOMINANT_HANDS = ["Right", "Left", "Ambidextrous"] as const;
