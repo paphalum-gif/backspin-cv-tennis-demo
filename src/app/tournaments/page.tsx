@@ -9,7 +9,6 @@ export default async function TournamentsPage() {
   const { supabase, player } = await requirePlayer();
   if (!isProfileComplete(player)) redirect("/profile");
   const tournaments = await listOpenTournaments(supabase);
-  if (tournaments.length === 1) redirect(`/tournaments/${tournaments[0].tournament_id}`);
 
   return (
     <PlayerShell>
