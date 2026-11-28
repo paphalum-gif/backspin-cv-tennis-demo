@@ -226,7 +226,7 @@ function getInitialLanguage(): "en" | "th" {
 
 export default function LanguageSwitcher() {
   const router = useRouter();
-  const [lang, setLang] = useState<"en" | "th">("en");
+  const [, setLang] = useState<"en" | "th">("en");
   const currentLangRef = useRef<"en" | "th">("en");
 
   function apply(langValue: "en" | "th") {
