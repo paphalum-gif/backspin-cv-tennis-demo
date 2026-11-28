@@ -12,6 +12,12 @@ export type Player = {
   [key: string]: unknown;
 };
 
+export function isLineUser(user: User) {
+  return (user.identities || []).some(
+    (x) => x.provider === "line" || x.provider === "custom:line",
+  );
+}
+
 export type LineIdentity = {
   lineId: string | null;
   name: string;
