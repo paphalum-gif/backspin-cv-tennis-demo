@@ -119,12 +119,15 @@ export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Play
 }
 
 export function isProfileComplete(p: Player) {
+  const skill = (p.skill_profile || {}) as Record<string, unknown>;
   return Boolean(
     p.name &&
     p.phone &&
     p.email &&
     p.date_of_birth &&
     p.gender &&
-    p.profile_photo_path,
+    p.profile_photo_path &&
+    skill.skill_level &&
+    skill.dominant_hand,
   );
 }
