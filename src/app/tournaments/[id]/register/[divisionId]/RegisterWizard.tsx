@@ -8,7 +8,7 @@ import type { Player } from "@/lib/players";
 import type { Tournament } from "@/lib/admin/types";
 import { money } from "@/lib/admin/types";
 import { SKILLS } from "@/lib/profile-options";
-import { DEFAULT_RULES, type DivisionWithCount } from "@/lib/tournaments";
+import { type DivisionWithCount } from "@/lib/tournaments";
 
 export type HistoryRow = {
   external_history_id: string;
