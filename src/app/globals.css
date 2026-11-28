@@ -115,3 +115,15 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .table-simple th, .table-simple td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
 .notice.yellow { background: #fff3d7; color: #7a590e; }
 .notice.green { background: #e8f7ef; color: #187244; }
+
+.auth-card { position: relative; }
+.language-switcher { display: inline-flex; align-items: center; gap: 2px; background: #f3f6fa; border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+.language-switcher .lang-option { border: 0; background: transparent; color: var(--muted); border-radius: 999px; min-width: 34px; height: 28px; padding: 0 9px; font-weight: 800; font-size: 12px; cursor: pointer; }
+.language-switcher .lang-option.active { background: var(--blue); color: #fff; }
+.auth-card > .language-switcher { position: absolute; top: 16px; right: 16px; }
+.player-bar nav { align-items: center; }
+.pill { display: inline-flex; align-items: center; padding: 7px 10px; border-radius: 999px; background: #eef3fb; color: var(--blue); font-size: 12px; font-weight: 800; }
+@media (max-width: 700px) {
+  .player-bar nav .pill { display: none; }
+  .auth-card > .language-switcher { top: 10px; right: 10px; }
+}
