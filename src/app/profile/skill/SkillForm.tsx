@@ -16,7 +16,11 @@ export default function SkillForm({ playerId, saved }: { playerId: string; saved
     setBusy(true);
     setError(null);
     const f = new FormData(e.currentTarget);
-    const skill = {\n      skill_level: String(f.get("skill_level") ?? "1"),\n      dominant_hand: String(f.get("dominant_hand") ?? "Right"),\n      ...Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key) ?? x.default)])),\n    };
+    const skill = {
+      skill_level: String(f.get("skill_level") ?? "1"),
+      dominant_hand: String(f.get("dominant_hand") ?? "Right"),
+      ...Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key) ?? x.default)])),
+    };
     const db = createClient();
 
     const { data: savedPlayer, error: saveError } = await db
@@ -37,7 +41,6 @@ export default function SkillForm({ playerId, saved }: { playerId: string; saved
       return;
     }
 
-    // The canonical player landing page is the tournament list, not the generic home page.
     router.push("/tournaments");
     router.refresh();
   }
@@ -45,13 +48,25 @@ export default function SkillForm({ playerId, saved }: { playerId: string; saved
   return (
     <form onSubmit={onSubmit}>
       <div className="grid">
+        <label className="field">
+          <span>Skill Level *</span>
+          <select name="skill_level" defaultValue={saved.skill_level || "1"} required>
+            {SKILL_LEVELS.map((level) => (
+              <option key={level} value={level}>Level {level}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Dominant Hand *</span>
+          <select name="dominant_hand" defaultValue={saved.dominant_hand || "Right"} required>
+            {DOMINANT_HANDS.map((hand) => <option key={hand}>{hand}</option>)}
+          </select>
+        </label>
         {SKILLS.map((x) => (
           <label className="field" key={x.key}>
             <span>{x.key}</span>
             <select name={x.key} defaultValue={x.options.includes(saved[x.key]) ? saved[x.key] : x.default}>
-              {x.options.map((o) => (
-                <option key={o}>{o}</option>
-              ))}
+              {x.options.map((o) => <option key={o}>{o}</option>)}
             </select>
           </label>
         ))}
@@ -62,9 +77,7 @@ export default function SkillForm({ playerId, saved }: { playerId: string; saved
       </div>
       {error && <div className="notice red">{error}</div>}
       <div className="actions">
-        <Link className="btn secondary" href="/profile">
-          Back
-        </Link>
+        <Link className="btn secondary" href="/profile">Back</Link>
         <button className="btn" type="submit" disabled={busy}>
           {busy ? "Saving…" : "Save Profile & View Tournaments"}
         </button>
