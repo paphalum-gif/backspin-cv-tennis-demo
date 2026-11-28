@@ -1,14 +1,11 @@
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
-import { lineIdentity } from "@/lib/players";
+import { isLineUser, lineIdentity } from "@/lib/players";
 import ProfileForm from "./ProfileForm";
 
 export default async function ProfilePage() {
   const { user, player } = await requirePlayer();
-  const line =
-    user.app_metadata?.provider === "custom:line" || user.app_metadata?.provider === "line"
-      ? lineIdentity(user)
-      : null;
+  const line = isLineUser(user) ? lineIdentity(user) : null;
   return (
     <PlayerShell>
       <div className="eyebrow">SET UP YOUR PROFILE · 1/2</div>
