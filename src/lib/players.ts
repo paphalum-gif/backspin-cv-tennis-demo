@@ -80,7 +80,7 @@ async function syncPlayerIdentity(db: SupabaseClient, player: Player, line: Line
   return data as Player;
 }
 
-/** Find or create the player row for the signed-in user. Runs under player RLS. */
+/** Find or create the player row for the signed-in user. Runs through a controlled LINE mapping RPC. */
 export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Player> {
   const line = lineIdentity(user);
 
@@ -92,39 +92,20 @@ export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Play
   if (ee) throw ee;
   if (existing) return syncPlayerIdentity(db, existing as Player, line);
 
-  if (line.lineId) {
-    const { data: byLine, error: le } = await db
-      .from("players")
-      .select("*")
-      .eq("line_id", line.lineId)
-      .maybeSingle();
-    if (le) throw le;
-    if (byLine) {
-      if (!byLine.auth_user_id) {
-        throw new Error(
-          "A Backspin player record exists for this LINE ID but is not linked to an authenticated account. Admin linking is required.",
-        );
-      }
-      if (byLine.auth_user_id !== user.id) {
-        throw new Error("This LINE account is already linked to another Backspin player.");
-      }
-      return syncPlayerIdentity(db, byLine as Player, line);
-    }
+  if (!line.lineId) {
+    throw new Error("LINE user ID is missing. Please sign in with LINE again.");
   }
 
-  const { data, error } = await db
-    .from("players")
-    .insert({
-      auth_user_id: user.id,
-      name: line.name,
-      email: line.email,
-      line_id: line.lineId,
-      profile_photo_path: null,
-      verification_status: "Unverified",
-    })
-    .select("*")
-    .single();
+  const { data, error } = await db.rpc("resolve_line_player", {
+    p_line_id: line.lineId,
+    p_name: line.name || null,
+    p_email: line.email || null,
+    p_phone: line.phone || null,
+  });
+
   if (error) throw error;
+  if (!data) throw new Error("Could not resolve your Backspin player profile.");
+
   return syncPlayerIdentity(db, data as Player, line);
 }
 
