@@ -7,9 +7,16 @@ import { fmtDate, isRegistrationOpen, listOpenTournaments } from "@/lib/tourname
 
 export default async function TournamentsPage() {
   const { supabase, player } = await requirePlayer();
-  if (!isProfileComplete(player)) redirect("/profile");
+  if (!isProfileComplete(player)) redirect("/");
+
   const tournaments = await listOpenTournaments(supabase);
-  if (tournaments.length === 1) redirect(`/tournaments/${tournaments[0].tournament_id}`);
+
+  // The reference HTML lands directly on the tournament + category page.
+  // When there is one open tournament, keep /tournaments as the entry point
+  // and send the player straight to its detail/category screen.
+  if (tournaments.length === 1) {
+    redirect(`/tournaments/${tournaments[0].tournament_id}`);
+  }
 
   return (
     <PlayerShell>

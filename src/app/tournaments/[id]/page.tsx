@@ -4,7 +4,8 @@ import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
 import { isProfileComplete } from "@/lib/players";
 import { money } from "@/lib/admin/types";
-import { DEFAULT_RULES, fmtDate, fmtDateTime, getTournament, isRegistrationOpen } from "@/lib/tournaments";
+import { DEFAULT_RULES, DEFAULT_RULES_TH, fmtDate, fmtDateTime, getTournament, isRegistrationOpen } from "@/lib/tournaments";
+import { getPlayerLocale } from "@/lib/locale";
 
 export default async function TournamentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,6 +15,9 @@ export default async function TournamentPage({ params }: { params: Promise<{ id:
   if (!data || data.tournament.status !== "Open") notFound();
   const { tournament: t, divisions } = data;
   const open = isRegistrationOpen(t);
+  const locale = await getPlayerLocale();
+  const description = locale === "th" ? (t.description_th || t.description_en) : t.description_en;
+  const rules = locale === "th" ? (t.rules_th || t.rules_en || DEFAULT_RULES_TH) : (t.rules_en || DEFAULT_RULES);
 
   const { data: mine } = await supabase
     .from("registrations")
@@ -37,9 +41,9 @@ export default async function TournamentPage({ params }: { params: Promise<{ id:
           <div><b>Payment deadline</b><div className="muted">{fmtDateTime(t.payment_deadline_at)}</div></div>
           <div><b>Format</b><div className="muted">Round Robin · 1 set / 6 games</div></div>
         </div>
-        {t.description_en && <p className="muted" style={{ whiteSpace: "pre-line" }}>{t.description_en}</p>}
+        {description && <p className="muted" style={{ whiteSpace: "pre-line" }}>{description}</p>}
         <h2>Rules</h2>
-        <div className="legal">{t.rules_en || DEFAULT_RULES}</div>
+        <div className="legal">{rules}</div>
         <div className="notice">Waiting-list applicants do not pay until a slot is released.</div>
       </div>
 

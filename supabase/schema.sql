@@ -96,7 +96,7 @@ create table if not exists registrations (
       'PAYMENT_SUBMITTED','CONFIRMED','REJECTED'
     )),
   eligibility_result text
-    check (eligibility_result in ('RED','YELLOW')),
+    check (eligibility_result in ('GREEN','YELLOW','RED')),
   eligibility_reason text,
   payment_status text not null default 'NOT_REQUIRED'
     check (payment_status in ('NOT_REQUIRED','PENDING','SUBMITTED','PAID','REFUNDED')),

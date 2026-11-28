@@ -12,11 +12,18 @@ export type Player = {
   [key: string]: unknown;
 };
 
+export function isLineUser(user: User) {
+  return (user.identities || []).some(
+    (x) => x.provider === "line" || x.provider === "custom:line",
+  );
+}
+
 export type LineIdentity = {
   lineId: string | null;
   name: string;
   picture: string | null;
   email: string | null;
+  phone: string | null;
 };
 
 type Bag = Record<string, string | undefined>;
@@ -32,6 +39,7 @@ export function lineIdentity(user: User): LineIdentity {
     name: d.name || d.displayName || m.name || m.display_name || m.full_name || user.email || "Backspin Player",
     picture: d.picture || d.pictureUrl || m.picture || m.avatar_url || null,
     email: d.email || user.email || m.email || null,
+    phone: d.phone_number || d.phone || user.phone || m.phone_number || m.phone || null,
   };
 }
 
@@ -57,7 +65,9 @@ async function syncPlayerIdentity(db: SupabaseClient, player: Player, line: Line
 
   const patch: Partial<Player> = {};
   if (line.lineId && player.line_id !== line.lineId) patch.line_id = line.lineId;
+  if (line.name && !player.name) patch.name = line.name;
   if (line.email && !player.email) patch.email = line.email;
+  if (line.phone && !player.phone) patch.phone = line.phone;
   if (Object.keys(patch).length === 0) return player;
 
   const { data, error } = await db
@@ -70,7 +80,7 @@ async function syncPlayerIdentity(db: SupabaseClient, player: Player, line: Line
   return data as Player;
 }
 
-/** Find or create the player row for the signed-in user. Runs under player RLS. */
+/** Find or create the player row for the signed-in user. Runs through a controlled LINE mapping RPC. */
 export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Player> {
   const line = lineIdentity(user);
 
@@ -82,42 +92,39 @@ export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Play
   if (ee) throw ee;
   if (existing) return syncPlayerIdentity(db, existing as Player, line);
 
-  if (line.lineId) {
-    const { data: byLine, error: le } = await db
-      .from("players")
-      .select("*")
-      .eq("line_id", line.lineId)
-      .maybeSingle();
-    if (le) throw le;
-    if (byLine) {
-      if (!byLine.auth_user_id) {
-        throw new Error(
-          "A Backspin player record exists for this LINE ID but is not linked to an authenticated account. Admin linking is required.",
-        );
-      }
-      if (byLine.auth_user_id !== user.id) {
-        throw new Error("This LINE account is already linked to another Backspin player.");
-      }
-      return syncPlayerIdentity(db, byLine as Player, line);
-    }
+  if (!line.lineId) {
+    throw new Error("LINE user ID is missing. Please sign in with LINE again.");
   }
 
-  const { data, error } = await db
-    .from("players")
-    .insert({
-      auth_user_id: user.id,
-      name: line.name,
-      email: line.email,
-      line_id: line.lineId,
-      profile_photo_path: null,
-      verification_status: "Unverified",
-    })
-    .select("*")
-    .single();
+  const { data, error } = await db.rpc("resolve_line_player", {
+    p_line_id: line.lineId,
+    p_name: line.name || null,
+    p_email: line.email || null,
+    p_phone: line.phone || null,
+  });
+
   if (error) throw error;
+  if (!data) throw new Error("Could not resolve your Backspin player profile.");
+
   return syncPlayerIdentity(db, data as Player, line);
 }
 
+export function isPersonalProfileComplete(p: Player) {
+  return Boolean(
+    p.name &&
+    p.phone &&
+    p.email &&
+    p.date_of_birth &&
+    p.gender &&
+    p.profile_photo_path,
+  );
+}
+
 export function isProfileComplete(p: Player) {
-  return Boolean(p.phone && p.date_of_birth && p.gender);
+  const skill = (p.skill_profile || {}) as Record<string, unknown>;
+  return Boolean(
+    isPersonalProfileComplete(p) &&
+    skill.skill_level &&
+    skill.dominant_hand,
+  );
 }

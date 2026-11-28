@@ -1,9 +1,11 @@
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
+import { isLineUser, lineIdentity } from "@/lib/players";
 import ProfileForm from "./ProfileForm";
 
 export default async function ProfilePage() {
   const { user, player } = await requirePlayer();
+  const line = isLineUser(user) ? lineIdentity(user) : null;
   return (
     <PlayerShell>
       <div className="eyebrow">SET UP YOUR PROFILE · 1/2</div>
@@ -13,9 +15,19 @@ export default async function ProfilePage() {
       </p>
       <section className="card wide">
         <div className="notice">
-          LINE account connected. Your profile is separate from each tournament registration.
+          {line ? (
+            <>
+              LINE account connected as <strong>{line.name}</strong>. Your LINE ID is prefilled.
+              Your profile is separate from each tournament registration.
+            </>
+          ) : (
+            <>
+              This session is not connected to LINE. Please sign in from the Player Login page with LINE
+              to prefill your LINE identity.
+            </>
+          )}
         </div>
-        <ProfileForm player={player} fallbackEmail={user.email ?? null} />
+        <ProfileForm player={player} fallbackEmail={user.email ?? null} lineProfile={line} />
       </section>
     </PlayerShell>
   );

@@ -1,12 +1,12 @@
 import PlayerShell from "@/components/PlayerShell";
 import { redirect } from "next/navigation";
 import { requirePlayer } from "@/lib/current-player";
-import { isProfileComplete } from "@/lib/players";
+import { isPersonalProfileComplete } from "@/lib/players";
 import SkillForm from "./SkillForm";
 
 export default async function SkillPage() {
   const { player } = await requirePlayer();
-  if (!isProfileComplete(player)) redirect("/profile");
+  if (!isPersonalProfileComplete(player)) redirect("/profile");
   return (
     <PlayerShell>
       <div className="eyebrow">SET UP YOUR PROFILE · 2/2</div>
