@@ -97,7 +97,7 @@ const EN_TH: Record<string, string> = {
   "Submitted applications cannot be edited.": "ใบสมัครที่ส่งแล้วไม่สามารถแก้ไขได้",
   "Selected Categories": "ประเภทที่เลือก",
   "Player Profile Snapshot": "ข้อมูลโปรไฟล์ผู้เล่น ณ วันที่สมัคร",
-  "Eligibility": "คุณสมบัติ",
+
   "All required eligibility questions answered. Engine will calculate RED / YELLOW after submission.": "ตอบคำถามคุณสมบัติครบแล้ว ระบบจะคำนวณสถานะ RED / YELLOW หลังส่งใบสมัคร",
   "External History": "ประวัติการแข่งขันภายนอก",
   "No external tournament history provided.": "ไม่ได้ระบุประวัติการแข่งขันภายนอก",
