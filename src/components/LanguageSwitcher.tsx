@@ -209,6 +209,9 @@ function translateText(source: string, lang: "en" | "th") {
   return out;
 }
 
+const originalText = new WeakMap<Text, string>();
+const placeholderSource = new WeakMap<HTMLInputElement | HTMLTextAreaElement, string>();
+
 function getInitialLanguage(): "en" | "th" {
   if (typeof document === "undefined") return "en";
   const cookie = document.cookie.match(/(?:^|; )backspin-lang=(en|th)/)?.[1];
@@ -233,14 +236,14 @@ export default function LanguageSwitcher() {
     nodes.forEach((node) => {
       const parent = node.parentElement;
       if (!node.nodeValue?.trim() || parent?.closest("script,style,noscript,[data-no-translate]")) return;
-      const source = node.dataset.i18nSource ?? node.nodeValue;
-      node.dataset.i18nSource = source;
+      const source = originalText.get(node) ?? node.nodeValue;
+      originalText.set(node, source);
       node.nodeValue = translateText(source, langValue);
     });
 
     document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[placeholder],textarea[placeholder]").forEach((el) => {
-      const source = el.dataset.i18nSource ?? el.placeholder;
-      el.dataset.i18nSource = source;
+      const source = placeholderSource.get(el) ?? el.placeholder;
+      placeholderSource.set(el, source);
       el.placeholder = translateText(source, langValue);
     });
 
@@ -258,8 +261,8 @@ export default function LanguageSwitcher() {
     document.cookie = `backspin-lang=${initial}; path=/; max-age=31536000; samesite=lax`;
     apply(initial);
 
-    const observer = new MutationObserver(() => apply(initialRef.current));
     const initialRef = { current: initial };
+    const observer = new MutationObserver(() => apply(initialRef.current));
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
