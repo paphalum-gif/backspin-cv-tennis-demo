@@ -263,8 +263,7 @@ export default function LanguageSwitcher() {
     document.cookie = `backspin-lang=${initial}; path=/; max-age=31536000; samesite=lax`;
     apply(initial);
 
-    const initialRef = { current: initial };
-    const observer = new MutationObserver(() => apply(initialRef.current));
+    const observer = new MutationObserver(() => apply(currentLangRef.current));
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
