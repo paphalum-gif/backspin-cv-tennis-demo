@@ -54,6 +54,9 @@ export const fmtDateTime = (iso: string | null | undefined) =>
 export const DEFAULT_RULES =
   "Round Robin · 1 set / 6 games. At 5–5, play a 7-point tiebreak. Deuce is Sudden Death / No-Ad. Check in at least 1 hour before your match. A 15-minute late arrival is a forfeit. Organizer / umpire decision is final.";
 
+export const DEFAULT_RULES_TH =
+  "แข่งขันแบบ Round Robin แข่งขัน 1 เซต 6 เกม หากเสมอ 5-5 ใช้ 7-point tiebreak หากเกิด Deuce ใช้ระบบ Sudden Death / No-Ad ผู้เข้าแข่งขันต้องรายงานตัวก่อนเวลาแข่งขันอย่างน้อย 1 ชั่วโมง หากมาสายเกิน 15 นาทีจะถูกปรับแพ้ และคำตัดสินของผู้จัดการแข่งขัน / ผู้ตัดสินถือเป็นที่สิ้นสุด";
+
 export const STATUS_LABEL: Record<string, string> = {
   SUBMITTED: "Submitted",
   PAYMENT_REQUIRED: "Payment Required",
