@@ -23,6 +23,7 @@ export type LineIdentity = {
   name: string;
   picture: string | null;
   email: string | null;
+  phone: string | null;
 };
 
 type Bag = Record<string, string | undefined>;
@@ -38,6 +39,7 @@ export function lineIdentity(user: User): LineIdentity {
     name: d.name || d.displayName || m.name || m.display_name || m.full_name || user.email || "Backspin Player",
     picture: d.picture || d.pictureUrl || m.picture || m.avatar_url || null,
     email: d.email || user.email || m.email || null,
+    phone: d.phone_number || d.phone || user.phone || m.phone_number || m.phone || null,
   };
 }
 
@@ -63,7 +65,9 @@ async function syncPlayerIdentity(db: SupabaseClient, player: Player, line: Line
 
   const patch: Partial<Player> = {};
   if (line.lineId && player.line_id !== line.lineId) patch.line_id = line.lineId;
+  if (line.name && !player.name) patch.name = line.name;
   if (line.email && !player.email) patch.email = line.email;
+  if (line.phone && !player.phone) patch.phone = line.phone;
   if (Object.keys(patch).length === 0) return player;
 
   const { data, error } = await db
