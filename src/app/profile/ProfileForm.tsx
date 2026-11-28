@@ -21,11 +21,13 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
     const text = (k: string) => String(f.get(k) ?? "").trim() || null;
     const photo = f.get("photo");
     const file = photo instanceof File && photo.size > 0 ? photo : null;
+    let uploadedPath: string | null = null;
 
     try {
       if (!player.profile_photo_path && !file) {
         throw new Error("Please upload a profile photo before continuing.");
       }
+
       const db = createClient();
       const update: Record<string, unknown> = {
         name: text("name"),
@@ -35,7 +37,7 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
         date_of_birth: text("date_of_birth"),
         gender: text("gender"),
         occupation: text("occupation"),
-        line_id: text("line_id"),
+        // LINE ID is synchronized from the authenticated LINE identity server-side.
         instagram_id: text("instagram_id"),
         regular_tennis_court: text("regular_tennis_court"),
         tennis_experience_years: experienceYears(String(f.get("experience") ?? "")),
@@ -44,17 +46,45 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
         emergency_contact_phone: text("emergency_contact_phone"),
         updated_at: new Date().toISOString(),
       };
+
       if (file) {
         const path = `${player.player_id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
         const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
         if (up.error) throw up.error;
+        uploadedPath = path;
         update.profile_photo_path = path;
       }
-      const { error } = await db.from("players").update(update).eq("player_id", player.player_id);
-      if (error) throw error;
+
+      const { data: saved, error: saveError } = await db
+        .from("players")
+        .update(update)
+        .eq("player_id", player.player_id)
+        .select("*")
+        .single();
+
+      if (saveError) throw saveError;
+      if (!saved) throw new Error("Profile save returned no player record.");
+
+      // Verify the persisted row before moving to the next step.
+      const { data: verified, error: verifyError } = await db
+        .from("players")
+        .select("*")
+        .eq("player_id", player.player_id)
+        .single();
+
+      if (verifyError) throw verifyError;
+      if (!verified) throw new Error("Could not verify your saved profile.");
+
       router.push("/profile/skill");
       router.refresh();
     } catch (err) {
+      if (uploadedPath) {
+        try {
+          await createClient().storage.from("profile-photos").remove([uploadedPath]);
+        } catch {
+          // Keep the original save error visible; cleanup is best-effort.
+        }
+      }
       setError(`Could not save your profile. ${err instanceof Error ? err.message : String(err)}`);
       setBusy(false);
     }
@@ -78,7 +108,7 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
           </select>
         </label>
         <Field label="Occupation" name="occupation" defaultValue={s(player.occupation)} />
-        <Field label="LINE ID" name="line_id" defaultValue={s(player.line_id)} />
+        <Field label="LINE ID" name="line_id" defaultValue={s(player.line_id)} readOnly />
         <Field label="Instagram ID" name="instagram_id" defaultValue={s(player.instagram_id)} />
         <Field label="Regular Tennis Court" name="regular_tennis_court" defaultValue={s(player.regular_tennis_court)} />
         <label className="field">
