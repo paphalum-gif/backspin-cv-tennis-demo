@@ -119,5 +119,12 @@ export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Play
 }
 
 export function isProfileComplete(p: Player) {
-  return Boolean(p.phone && p.date_of_birth && p.gender);
+  return Boolean(
+    p.name &&
+    p.phone &&
+    p.email &&
+    p.date_of_birth &&
+    p.gender &&
+    p.profile_photo_path,
+  );
 }
