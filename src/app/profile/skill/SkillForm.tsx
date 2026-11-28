@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { SKILLS } from "@/lib/profile-options";
+import { DOMINANT_HANDS, SKILL_LEVELS, SKILLS } from "@/lib/profile-options";
 
 export default function SkillForm({ playerId, saved }: { playerId: string; saved: Record<string, string> }) {
   const router = useRouter();
@@ -16,7 +16,7 @@ export default function SkillForm({ playerId, saved }: { playerId: string; saved
     setBusy(true);
     setError(null);
     const f = new FormData(e.currentTarget);
-    const skill = Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key) ?? x.default)]));
+    const skill = {\n      skill_level: String(f.get("skill_level") ?? "1"),\n      dominant_hand: String(f.get("dominant_hand") ?? "Right"),\n      ...Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key) ?? x.default)])),\n    };
     const db = createClient();
 
     const { data: savedPlayer, error: saveError } = await db
