@@ -1,32 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { ensurePlayer, isProfileComplete, type Player } from "@/lib/players";
 import PlayerShell from "@/components/PlayerShell";
+import { requirePlayer } from "@/lib/current-player";
+import { isProfileComplete } from "@/lib/players";
 
 export default async function Home() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  let player: Player;
-  try {
-    player = await ensurePlayer(supabase, user);
-  } catch (e) {
-    return (
-      <main className="wrap">
-        <section className="card narrow center">
-          <h1>Signed in with LINE</h1>
-          <div className="notice red">
-            Authentication succeeded, but Backspin could not finish loading your player account.{" "}
-            {e instanceof Error ? e.message : String(e)}
-          </div>
-        </section>
-      </main>
-    );
-  }
+  const { player } = await requirePlayer();
 
   if (!isProfileComplete(player)) redirect("/profile");
 
