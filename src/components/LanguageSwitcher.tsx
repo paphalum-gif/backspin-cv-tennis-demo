@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const EN_TH: Record<string, string> = {
@@ -227,6 +227,7 @@ function getInitialLanguage(): "en" | "th" {
 export default function LanguageSwitcher() {
   const router = useRouter();
   const [lang, setLang] = useState<"en" | "th">("en");
+  const currentLangRef = useRef<"en" | "th">("en");
 
   function apply(langValue: "en" | "th") {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -258,6 +259,7 @@ export default function LanguageSwitcher() {
   useEffect(() => {
     const initial = getInitialLanguage();
     setLang(initial);
+    currentLangRef.current = initial;
     document.cookie = `backspin-lang=${initial}; path=/; max-age=31536000; samesite=lax`;
     apply(initial);
 
@@ -270,6 +272,7 @@ export default function LanguageSwitcher() {
 
   function setLanguage(next: "en" | "th") {
     setLang(next);
+    currentLangRef.current = next;
     try { localStorage.setItem("backspin-lang", next); } catch {}
     document.cookie = `backspin-lang=${next}; path=/; max-age=31536000; samesite=lax`;
     apply(next);
