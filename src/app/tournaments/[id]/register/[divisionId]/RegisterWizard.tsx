@@ -31,11 +31,15 @@ const QUESTIONS = [
 type Step = "info" | "partner" | "eligibility" | "history" | "skills" | "review";
 
 export default function RegisterWizard({
+  locale,
+  rulesText,
   tournament,
   division,
   player,
   initialHistory,
 }: {
+  locale: "en" | "th";
+  rulesText: string;
   tournament: Tournament;
   division: DivisionWithCount;
   player: Player;
@@ -130,7 +134,7 @@ export default function RegisterWizard({
       p_eligibility_answers: { ...answers, champion_detail: championDetail },
       p_skill_assessment: skills,
       p_consents: consent,
-      p_language: "EN",
+      p_language: locale.toUpperCase(),
     });
     if (error) {
       setError(`Could not submit registration. ${error.message}`);
@@ -203,7 +207,7 @@ export default function RegisterWizard({
         </div>
         <div className="card wide">
           <h2 style={{ marginTop: 0 }}>Rules &amp; Regulations</h2>
-          <div className="legal">{tournament.rules_en || DEFAULT_RULES}</div>
+          <div className="legal">{rulesText}</div>
           <label className="choice">
             <input type="checkbox" checked={ackRules} onChange={(e) => setAckRules(e.target.checked)} />
             I have read and understood the tournament rules.
