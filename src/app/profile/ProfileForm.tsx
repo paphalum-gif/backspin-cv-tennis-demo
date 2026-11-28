@@ -8,7 +8,32 @@ import { EXPERIENCE, GENDERS, experienceLabel, experienceYears } from "@/lib/pro
 
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 
-export default function ProfileForm({ player, fallbackEmail }: { player: Player; fallbackEmail: string | null }) {
+function formatSaveError(err: unknown) {
+  if (err instanceof Error) return err.message;
+  if (err && typeof err === "object") {
+    const e = err as Record<string, unknown>;
+    const parts = [e.message, e.details, e.hint, e.code]
+      .filter((v) => typeof v === "string" && v.trim())
+      .map(String);
+    if (parts.length) return parts.join(" · ");
+    try {
+      return JSON.stringify(err);
+    } catch {
+      return "Unknown error";
+    }
+  }
+  return String(err);
+}
+
+export default function ProfileForm({
+  player,
+  fallbackEmail,
+  lineProfile,
+}: {
+  player: Player;
+  fallbackEmail: string | null;
+  lineProfile: { lineId: string | null; name: string; picture: string | null; email: string | null } | null;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +110,7 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
           // Keep the original save error visible; cleanup is best-effort.
         }
       }
-      setError(`Could not save your profile. ${err instanceof Error ? err.message : String(err)}`);
+      setError(`Could not save your profile. ${formatSaveError(err)}`);
       setBusy(false);
     }
   }
@@ -94,10 +119,10 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
     <form onSubmit={onSubmit}>
       <h2>Personal Details</h2>
       <div className="grid">
-        <Field label="Name–Surname *" name="name" defaultValue={s(player.name)} required />
+        <Field label="Name–Surname *" name="name" defaultValue={s(player.name) || s(lineProfile?.name)} required />
         <Field label="Nickname" name="nickname" defaultValue={s(player.nickname)} />
         <Field label="Phone *" name="phone" type="tel" defaultValue={s(player.phone)} required />
-        <Field label="Email *" name="email" type="email" defaultValue={s(player.email) || fallbackEmail || ""} required />
+        <Field label="Email *" name="email" type="email" defaultValue={s(player.email) || fallbackEmail || s(lineProfile?.email)} required />
         <Field label="Date of Birth *" name="date_of_birth" type="date" defaultValue={s(player.date_of_birth)} required />
         <label className="field">
           <span>Gender *</span>
@@ -108,7 +133,7 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
           </select>
         </label>
         <Field label="Occupation" name="occupation" defaultValue={s(player.occupation)} />
-        <Field label="LINE ID" name="line_id" defaultValue={s(player.line_id)} readOnly />
+        <Field label="LINE ID" name="line_id" defaultValue={s(player.line_id) || s(lineProfile?.lineId)} readOnly />
         <Field label="Instagram ID" name="instagram_id" defaultValue={s(player.instagram_id)} />
         <Field label="Regular Tennis Court" name="regular_tennis_court" defaultValue={s(player.regular_tennis_court)} />
         <label className="field">
