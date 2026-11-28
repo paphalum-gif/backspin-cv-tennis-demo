@@ -32,7 +32,7 @@ export default function ProfileForm({
 }: {
   player: Player;
   fallbackEmail: string | null;
-  lineProfile: { lineId: string | null; name: string; picture: string | null; email: string | null } | null;
+  lineProfile: { lineId: string | null; name: string; picture: string | null; email: string | null; phone: string | null } | null;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -121,7 +121,7 @@ export default function ProfileForm({
       <div className="grid">
         <Field label="Name–Surname *" name="name" defaultValue={s(player.name) || s(lineProfile?.name)} required />
         <Field label="Nickname" name="nickname" defaultValue={s(player.nickname)} />
-        <Field label="Phone *" name="phone" type="tel" defaultValue={s(player.phone)} required />
+        <Field label="Phone *" name="phone" type="tel" defaultValue={s(player.phone) || s(lineProfile?.phone)} required />
         <Field label="Email *" name="email" type="email" defaultValue={s(player.email) || fallbackEmail || s(lineProfile?.email)} required />
         <Field label="Date of Birth *" name="date_of_birth" type="date" defaultValue={s(player.date_of_birth)} required />
         <label className="field">
