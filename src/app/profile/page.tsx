@@ -18,7 +18,17 @@ export default async function ProfilePage() {
       </p>
       <section className="card wide">
         <div className="notice">
-          LINE account connected. Your profile is separate from each tournament registration.
+          {line ? (
+            <>
+              LINE account connected as <strong>{line.name}</strong>. Your LINE ID is prefilled.
+              Your profile is separate from each tournament registration.
+            </>
+          ) : (
+            <>
+              This session is not connected to LINE. Please sign in from the Player Login page with LINE
+              to prefill your LINE identity.
+            </>
+          )}
         </div>
         <ProfileForm player={player} fallbackEmail={user.email ?? null} lineProfile={line} />
       </section>
