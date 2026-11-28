@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isLineUser } from "@/lib/players";
 import LineLoginButton from "./LineLoginButton";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default async function LoginPage() {
   const supabase = await createClient();
@@ -14,12 +15,15 @@ export default async function LoginPage() {
   }
 
   if (user && isLineUser(user)) {
+    // Existing LINE players are sent to the same player landing route.
+    // / will then route complete profiles directly to /tournaments.
     redirect("/");
   }
 
   return (
     <main className="wrap">
-      <section className="card narrow center">
+      <section className="card narrow center auth-card">
+        <LanguageSwitcher />
         <div className="logo">B</div>
         <div className="eyebrow">BACKSPIN PLAYER</div>
         <h1>Sign in with LINE</h1>
