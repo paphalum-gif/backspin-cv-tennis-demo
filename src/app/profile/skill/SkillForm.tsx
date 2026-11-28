@@ -17,16 +17,28 @@ export default function SkillForm({ playerId, saved }: { playerId: string; saved
     setError(null);
     const f = new FormData(e.currentTarget);
     const skill = Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key) ?? x.default)]));
-    const { error } = await createClient()
+    const db = createClient();
+
+    const { data: savedPlayer, error: saveError } = await db
       .from("players")
       .update({ skill_profile: skill, updated_at: new Date().toISOString() })
-      .eq("player_id", playerId);
-    if (error) {
-      setError(`Could not save your skill profile. ${error.message}`);
+      .eq("player_id", playerId)
+      .select("*")
+      .single();
+
+    if (saveError) {
+      setError(`Could not save your skill profile. ${saveError.message}`);
       setBusy(false);
       return;
     }
-    router.push("/");
+    if (!savedPlayer) {
+      setError("Could not verify your saved skill profile.");
+      setBusy(false);
+      return;
+    }
+
+    // The canonical player landing page is the tournament list, not the generic home page.
+    router.push("/tournaments");
     router.refresh();
   }
 
