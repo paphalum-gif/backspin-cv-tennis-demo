@@ -207,9 +207,7 @@ const EN_TH: Record<string, string> = {
   "Could not save your skill profile.": "ไม่สามารถบันทึกโปรไฟล์ทักษะได้",
   "Registration is closed": "ปิดรับสมัครแล้ว",
   "Payment Under Review": "กำลังตรวจสอบการชำระเงิน",
-  "Payment Required": "ต้องชำระเงิน",
   "Rejected": "ไม่ผ่าน",
-  "Submitted": "ส่งแล้ว",
 };
 
 function translateText(source: string, lang: "en" | "th") {
