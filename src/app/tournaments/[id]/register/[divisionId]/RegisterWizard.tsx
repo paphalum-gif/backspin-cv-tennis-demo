@@ -9,6 +9,7 @@ import type { Tournament } from "@/lib/admin/types";
 import { money } from "@/lib/admin/types";
 import { SKILLS, experienceLabel } from "@/lib/profile-options";
 import { DEFAULT_RULES, type DivisionWithCount } from "@/lib/tournaments";
+import Qualifications from "@/components/Qualifications";
 
 export type HistoryRow = {
   external_history_id: string;
@@ -288,17 +289,7 @@ export default function RegisterWizard({
         <div className="card wide">
           <div className="eyebrow">REGISTRATION · REQUIREMENTS</div>
           <h2 style={{ marginTop: 6 }}>Applicant Qualifications *</h2>
-          <div className="legal">
-            The Backspin Tournament is open exclusively to amateur tennis players. Applicants must:{"\n"}
-            • Not have represented a country, region, province, university or institution in official tennis competition.{"\n"}
-            • Not be, or have been, a tennis coach (licensed or not).{"\n"}
-            • Not be a professional player or hold a Lawn Tennis Association of Thailand ranking.{"\n"}
-            • If a former junior player, not have competed in the 16-and-over age group.{"\n"}
-            • If under 18, have parental consent and supervision throughout the event.{"\n\n"}
-            Previous Backspin champions may not enter the same discipline and level they won. Singles and Doubles are separate disciplines.
-            The organizer may cancel any application that does not meet these requirements; no refund is given if this is found after
-            play begins.
-          </div>
+          <Qualifications />
           <label className="choice">
             <input type="checkbox" checked={ackQualifications} onChange={(e) => setAckQualifications(e.target.checked)} />
             I have read and understood the applicant qualifications.

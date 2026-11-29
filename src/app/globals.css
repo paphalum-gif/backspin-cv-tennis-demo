@@ -184,3 +184,9 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .summary-box b { display: block; color: var(--blue); font-size: 17px; margin-bottom: 2px; }
 .status-card .actions { justify-content: flex-end; }
 .status-card .actions .btn { flex: 0 0 auto; width: auto; padding: 12px 22px; }
+.legal-rich { white-space: normal; }
+.legal-rich h3 { margin: 0 0 8px; font-size: 16px; }
+.legal-rich h4 { margin: 14px 0 6px; font-size: 14px; }
+.legal-rich p { margin: 0 0 6px; }
+.legal-rich ul { margin: 0; padding-left: 20px; }
+.legal-rich li { margin: 4px 0; }
