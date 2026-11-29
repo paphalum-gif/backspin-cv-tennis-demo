@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ensurePlayer, isProfileComplete, type Player } from "@/lib/players";
 import PlayerShell from "@/components/PlayerShell";
+import TournamentView from "@/components/TournamentView";
+import { fmtDate, getTournament, isRegistrationOpen, listOpenTournaments } from "@/lib/tournaments";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -30,34 +32,43 @@ export default async function Home() {
 
   if (!isProfileComplete(player)) redirect("/profile");
 
+  const tournaments = await listOpenTournaments(supabase);
+
+  if (tournaments.length === 1) {
+    const data = await getTournament(supabase, tournaments[0].tournament_id);
+    if (data) {
+      return (
+        <PlayerShell>
+          <TournamentView supabase={supabase} player={player} tournament={data.tournament} divisions={data.divisions} />
+        </PlayerShell>
+      );
+    }
+  }
+
   return (
     <PlayerShell>
-      <div className="hero">
-        <div className="eyebrow">BACKSPIN PLAYER</div>
-        <h1>Welcome, {String(player.nickname || player.name || "")}.</h1>
-        <p>Your profile is ready. Browse tournaments and register for the competitions you want to play.</p>
-        <div className="inline-actions">
-          <Link className="btn light" href="/tournaments">View Tournaments</Link>
-          <Link className="btn secondary" href="/applications">My Applications</Link>
+      <div className="eyebrow">TOURNAMENTS</div>
+      <h1>Open Tournaments</h1>
+      {tournaments.length ? (
+        <div className="stack">
+          {tournaments.map((t) => (
+            <Link key={t.tournament_id} href={`/tournaments/${t.tournament_id}`} className="card card-link">
+              <h2 style={{ margin: "0 0 6px" }}>{t.name}</h2>
+              <p className="muted" style={{ margin: 0 }}>
+                {fmtDate(t.start_at)}–{fmtDate(t.end_at)} · {t.venue || "Backspin Tennis Club"}
+              </p>
+              <p className="small muted">
+                {isRegistrationOpen(t) ? `Registration closes ${fmtDate(t.registration_close_at)}` : "Registration not open"}
+              </p>
+            </Link>
+          ))}
         </div>
-      </div>
-      <div className="cards2">
-        <div className="card">
-          <div className="eyebrow">PROFILE</div>
-          <h2>My Profile</h2>
-          <p className="muted">Personal details and skill profile.</p>
-          <Link className="btn secondary" href="/profile">Open Profile</Link>
+      ) : (
+        <div className="card wide center">
+          <h2>No tournaments available</h2>
+          <p className="muted">There is no open tournament available for registration right now.</p>
         </div>
-        <div className="card">
-          <div className="eyebrow">HISTORY</div>
-          <h2>Tournament History</h2>
-          <p className="muted">View your past tournament results.</p>
-          <Link className="btn secondary" href="/history">View History</Link>
-        </div>
-      </div>
-      <form action="/auth/signout" method="post" style={{ marginTop: 24 }}>
-        <button className="btn secondary" type="submit">Sign out</button>
-      </form>
+      )}
     </PlayerShell>
   );
 }

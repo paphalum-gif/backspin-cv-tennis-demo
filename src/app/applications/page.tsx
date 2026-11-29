@@ -46,7 +46,7 @@ export default async function ApplicationsPage() {
         ) : (
           <div className="card center">
             <h2>No applications yet</h2>
-            <Link className="btn" href="/tournaments">View Tournaments</Link>
+            <Link className="btn" href="/">View Tournaments</Link>
           </div>
         )}
       </div>

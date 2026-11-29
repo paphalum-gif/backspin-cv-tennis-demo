@@ -115,3 +115,6 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .table-simple th, .table-simple td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
 .notice.yellow { background: #fff3d7; color: #7a590e; }
 .notice.green { background: #e8f7ef; color: #187244; }
+.player-bar nav form { display: contents; }
+.player-bar nav button { border: 0; background: transparent; font: inherit; color: #566276; font-weight: 700; font-size: 14px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.player-bar nav button:hover { background: #eef3fb; color: var(--blue); }
