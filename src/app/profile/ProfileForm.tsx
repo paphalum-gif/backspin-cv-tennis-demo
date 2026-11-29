@@ -74,7 +74,10 @@ export default function ProfileForm({ player, fallbackEmail, lang }: { player: P
         <Field label={tx.dob} name="date_of_birth" type="date" defaultValue={s(player.date_of_birth)} required />
         <label className="field">
           <span>{tx.gender}</span>
-          <select name="gender" defaultValue={s(player.gender) || GENDERS[0]} required>
+          <select name="gender" defaultValue={s(player.gender)} required>
+            <option value="" disabled>
+              {tx.selectGender}
+            </option>
             {GENDERS.map((g) => (
               <option key={g} value={g}>
                 {opt(lang, g)}
@@ -83,7 +86,7 @@ export default function ProfileForm({ player, fallbackEmail, lang }: { player: P
           </select>
         </label>
         <Field label={tx.occupation} name="occupation" defaultValue={s(player.occupation)} />
-        <Field label={tx.lineId} name="line_id" defaultValue={s(player.line_id)} />
+        <Field label={tx.lineId} name="line_id" defaultValue={s(player.line_id)} required />
         <Field label={tx.instagram} name="instagram_id" defaultValue={s(player.instagram_id)} />
         <Field label={tx.court} name="regular_tennis_court" defaultValue={s(player.regular_tennis_court)} />
         <label className="field">
@@ -97,8 +100,8 @@ export default function ProfileForm({ player, fallbackEmail, lang }: { player: P
           </select>
         </label>
         <Field label={tx.medical} name="medical_condition" defaultValue={s(player.medical_condition)} />
-        <Field label={tx.emergencyName} name="emergency_contact_name" defaultValue={s(player.emergency_contact_name)} />
-        <Field label={tx.emergencyPhone} name="emergency_contact_phone" type="tel" defaultValue={s(player.emergency_contact_phone)} />
+        <Field label={tx.emergencyName} name="emergency_contact_name" defaultValue={s(player.emergency_contact_name)} required />
+        <Field label={tx.emergencyPhone} name="emergency_contact_phone" type="tel" defaultValue={s(player.emergency_contact_phone)} required />
         <label className="field">
           <span>{tx.photo} {player.profile_photo_path ? "" : "*"}</span>
           <input type="file" name="photo" accept="image/*" />
