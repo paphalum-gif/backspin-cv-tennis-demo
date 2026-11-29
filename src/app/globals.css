@@ -154,3 +154,11 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
   .player-brand img { width: 36px; height: 36px; }
   .player-actions { width: 100%; justify-content: space-between; }
 }
+/* Top bar controls share one height. */
+.player-actions .pill,
+.player-actions .outline-btn,
+.player-actions .lang-toggle { height: 36px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+.player-actions .pill, .player-actions .outline-btn { line-height: 1; }
+.player-actions .outline-btn { border-radius: 12px; }
+.player-actions .lang-toggle { padding: 3px; align-items: stretch; }
+.player-actions .lang-toggle button { display: inline-flex; align-items: center; padding: 0 12px; }
