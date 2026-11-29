@@ -55,8 +55,8 @@ async function syncPlayerIdentity(db: SupabaseClient, player: Player, line: Line
     }
   }
 
+  // players.line_id is the LINE ID the player types in; the LINE user ID (sub) lives in player_identities only.
   const patch: Partial<Player> = {};
-  if (line.lineId && player.line_id !== line.lineId) patch.line_id = line.lineId;
   if (line.email && !player.email) patch.email = line.email;
   if (Object.keys(patch).length === 0) return player;
 
@@ -83,22 +83,20 @@ export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Play
   if (existing) return syncPlayerIdentity(db, existing as Player, line);
 
   if (line.lineId) {
-    const { data: byLine, error: le } = await db
-      .from("players")
-      .select("*")
-      .eq("line_id", line.lineId)
+    // This LINE account is already linked to a player (identities are readable for own players only).
+    const { data: identity, error: ie } = await db
+      .from("player_identities")
+      .select("players(*)")
+      .eq("provider", "line")
+      .eq("provider_subject", line.lineId)
       .maybeSingle();
-    if (le) throw le;
-    if (byLine) {
-      if (!byLine.auth_user_id) {
-        throw new Error(
-          "A Backspin player record exists for this LINE ID but is not linked to an authenticated account. Admin linking is required.",
-        );
-      }
-      if (byLine.auth_user_id !== user.id) {
+    if (ie) throw ie;
+    const linked = (identity as { players: Player | null } | null)?.players;
+    if (linked) {
+      if (linked.auth_user_id !== user.id) {
         throw new Error("This LINE account is already linked to another Backspin player.");
       }
-      return syncPlayerIdentity(db, byLine as Player, line);
+      return syncPlayerIdentity(db, linked, line);
     }
   }
 
@@ -108,7 +106,6 @@ export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Play
       auth_user_id: user.id,
       name: line.name,
       email: line.email,
-      line_id: line.lineId,
       profile_photo_path: null,
       verification_status: "Unverified",
     })

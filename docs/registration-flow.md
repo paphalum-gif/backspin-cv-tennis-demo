@@ -32,6 +32,7 @@ Submit and payment run in Postgres (`supabase/migrations/20261126000001_registra
 2. Run `20261129000001_same_level_champion_blocks.sql` (same-level champion block, `my_eligibility`). Also safe while the legacy site is live.
 3. Run `20261129000002_storage_policies.sql` (creates the `payment-slips` and `profile-photos` buckets if missing, plus upload/read policies). Safe to re-run.
 4. After the Next.js app replaces the legacy site in production, run `20261126000002_lock_player_registration_insert.sql`. It removes players' direct insert access to `registrations`, `payment_submissions` and `registration_consents`, so status and eligibility can no longer be set from the browser.
+5. Also after the Next.js app is in production: run `20261129000003_clear_line_sub_from_line_id.sql`. It moves the LINE user ID (`sub`) that older code stored in `players.line_id` into `player_identities` and clears the field so players enter their real LINE ID. Do not run it while the legacy site is live; the legacy login writes the `sub` back.
 
 ## Storage
 
