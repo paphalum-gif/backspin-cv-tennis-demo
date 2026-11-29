@@ -18,6 +18,11 @@ export default async function TournamentView({
 }) {
   const id = t.tournament_id;
   const open = isRegistrationOpen(t);
+  const now = new Date();
+  const notYet = now < new Date(t.registration_open_at);
+  const closedNote = notYet
+    ? `Registration opens ${fmtDateTime(t.registration_open_at)}.`
+    : `Registration closed ${fmtDateTime(t.registration_close_at)}.`;
 
   const { data: mine } = await supabase
     .from("registrations")
@@ -53,7 +58,7 @@ export default async function TournamentView({
         <h2 style={{ margin: "4px 0" }}>Choose what you want to play</h2>
         <p className="muted">Register one category at a time. After submitting, return here to register for another category.</p>
       </div>
-      {!open && <div className="notice yellow">Registration is not open right now.</div>}
+      {!open && <div className="notice yellow">{closedNote}</div>}
 
       <div className="stack">
         {divisions.length ? (
@@ -78,8 +83,8 @@ export default async function TournamentView({
                   </div>
                 </div>
                 <div className="category-foot">
-                  <span className={`badge ${!d.is_open ? "red" : full ? "yellow" : "green"}`}>
-                    {!d.is_open ? "CLOSED" : full ? "FULL" : "OPEN"}
+                  <span className={`badge ${!open || !d.is_open ? "red" : full ? "yellow" : "green"}`}>
+                    {!d.is_open ? "CLOSED" : !open ? (notYet ? "OPENS SOON" : "CLOSED") : full ? "FULL" : "OPEN"}
                   </span>
                   {existing ? (
                     <Link className="btn secondary" href={`/applications/${existing}`}>View Application</Link>
@@ -87,7 +92,11 @@ export default async function TournamentView({
                     <Link className={`btn ${full ? "secondary" : ""}`} href={`/tournaments/${t.tournament_id}/register/${d.division_id}`}>
                       {full ? "Join Waiting List" : "Register"}
                     </Link>
-                  ) : null}
+                  ) : (
+                    <button className="btn" type="button" disabled>
+                      {!d.is_open ? "Category closed" : notYet ? `Opens ${fmtDate(t.registration_open_at)}` : "Registration closed"}
+                    </button>
+                  )}
                 </div>
               </div>
             );
