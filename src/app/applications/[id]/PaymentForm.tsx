@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import RequiredLabel from "@/components/RequiredLabel";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import type { dict } from "@/lib/i18n";
+import { dict, type Lang } from "@/lib/i18n";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-export default function PaymentForm({ registrationId, text: tx }: { registrationId: string; text: ReturnType<typeof dict>["payment"] }) {
+// Takes `lang`, not dictionary text: the dictionary contains functions, which cannot be passed to a Client Component.
+export default function PaymentForm({ registrationId, lang }: { registrationId: string; lang: Lang }) {
+  const tx = dict(lang).payment;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export default function PaymentForm({ registrationId, text: tx }: { registration
   return (
     <form onSubmit={onSubmit}>
       <label className="field">
-        <span>{tx.slip}</span>
+        <span><RequiredLabel text={tx.slip} /></span>
         <input type="file" name="slip" accept="image/*,.pdf" required />
       </label>
       <label className="field" style={{ marginTop: 12 }}>

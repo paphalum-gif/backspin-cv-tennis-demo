@@ -14,7 +14,7 @@ export default async function UploadSlipPage({ params }: { params: Promise<{ id:
   const a = await loadMyRegistration(supabase, player.player_id, id);
   if (!a) notFound();
   if (a.registration_status !== "PAYMENT_REQUIRED") redirect(`/applications/${id}`);
-  const { t } = await getI18n();
+  const { lang, t } = await getI18n();
 
   return (
     <PlayerShell>
@@ -28,7 +28,7 @@ export default async function UploadSlipPage({ params }: { params: Promise<{ id:
         <span className="on" />
       </div>
       <div className="card wide">
-        <PaymentForm registrationId={id} text={t.payment} />
+        <PaymentForm registrationId={id} lang={lang} />
         <Link className="btn secondary" href={`/applications/${id}/pay`}>{t.payment.backToDetails}</Link>
       </div>
     </PlayerShell>

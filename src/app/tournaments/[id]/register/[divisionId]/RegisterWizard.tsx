@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import RequiredLabel from "@/components/RequiredLabel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Player } from "@/lib/players";
 import type { Tournament } from "@/lib/admin/types";
 import { money } from "@/lib/admin/types";
-import { SKILLS, experienceLabel } from "@/lib/profile-options";
+import { CHAMPION_CATEGORIES, SKILLS, experienceLabel, findChampionCategory } from "@/lib/profile-options";
 import { type DivisionWithCount } from "@/lib/tournaments";
 import Qualifications from "@/components/Qualifications";
 import RuleAndRegulations from "@/components/RuleAndRegulations";
@@ -48,14 +49,6 @@ function tournamentDays(startIso: string, endIso: string, lang: Lang) {
   return days;
 }
 
-/** "Men's Doubles 4.0" -> DOUBLES / 4.0, so champion titles feed the eligibility check. */
-function parseCategory(text: string) {
-  const format = /double|mixed|คู่/i.test(text) ? "DOUBLES" : "SINGLES";
-  const m = text.match(/(\d{1,2}(?:\.\d)?)/);
-  const level = m ? Number(m[1]) : null;
-  return { format, level: level !== null && level >= 1 && level <= 10 ? level : null } as const;
-}
-
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -87,19 +80,23 @@ export default function RegisterWizard({
   const days = useMemo(() => tournamentDays(tournament.start_at, tournament.end_at, lang), [tournament.start_at, tournament.end_at, lang]);
 
   const [step, setStep] = useState<Step>("details");
-  const idx = STEPS.indexOf(step);
   const go = (s: Step) => {
     setError(null);
     setStep(s);
     window.scrollTo(0, 0);
   };
 
-  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredDate, setPreferredDate] = useState(ANY_DATE);
   const [ackQualifications, setAckQualifications] = useState(false);
   const [ackRules, setAckRules] = useState(false);
   const [partner, setPartner] = useState({ name: "", phone: "", email: "" });
   const [answers, setAnswers] = useState<Record<string, string>>({ e1: "no", e2: "no", e3: "no" });
   const [titles, setTitles] = useState<HistoryRow[]>(initialHistory);
+  // Championship History is only shown when the player says they have won a championship (question 3).
+  const hasTitles = answers.e3 === "yes";
+  const steps = hasTitles ? STEPS : STEPS.filter((x) => x !== "titles");
+  const idx = steps.indexOf(step);
+  const stepLabel = tx.step(idx + 1, steps.length);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ name: "", category: "", year: "" });
   const [consent, setConsent] = useState({ pdpa: false, photo_video: false, marketing: false, accuracy: false });
@@ -119,14 +116,17 @@ export default function RegisterWizard({
 
   function nextFromEligibility() {
     if (doubles && !partner.name.trim()) return setError(tx.errPartner);
-    go("titles");
+    if (hasTitles) go("titles");
+    else void toReview();
   }
 
   async function nextFromTitles() {
-    if (answers.e3 === "yes" && titles.length === 0) {
-      return setError(tx.errE3);
-    }
-    // A title added here can make this category ineligible; check before the review.
+    if (titles.length === 0) return setError(tx.errE3);
+    await toReview();
+  }
+
+  /** Re-check eligibility (titles may have changed it) before showing the review. */
+  async function toReview() {
     setBusy(true);
     const { data } = await createClient().rpc("my_eligibility", { p_tournament_id: tournament.tournament_id });
     setBusy(false);
@@ -139,11 +139,10 @@ export default function RegisterWizard({
 
   async function addTitle() {
     const name = draft.name.trim();
-    const category = draft.category.trim();
+    const category = findChampionCategory(draft.category);
     const year = Number(draft.year);
     if (!name || !category || !draft.year) return setError(tx.errTitleFields);
     if (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear()) return setError(tx.errYear);
-    const { format, level } = parseCategory(category);
     setBusy(true);
     setError(null);
     const { data, error } = await createClient()
@@ -151,10 +150,10 @@ export default function RegisterWizard({
       .insert({
         player_id: player.player_id,
         tournament_name: name,
-        category_name: category,
+        category_name: category.name,
         tournament_year: year,
-        format,
-        level,
+        format: category.format,
+        level: category.level,
         result: "Champion",
       })
       .select("external_history_id,tournament_name,category_name,tournament_year,format,level,result")
@@ -228,7 +227,7 @@ export default function RegisterWizard({
         <p className="muted">{sub}</p>
       </div>
       <div className="stepper">
-        {STEPS.map((s, i) => (
+        {steps.map((s, i) => (
           <span key={s} className={i <= idx ? "on" : ""} />
         ))}
       </div>
@@ -278,7 +277,7 @@ export default function RegisterWizard({
   if (step === "details")
     return (
       <>
-        <Header eyebrow={tx.step(1, 4)} title={tx.detailsTitle} sub={tx.detailsDesc} />
+        <Header eyebrow={stepLabel} title={tx.detailsTitle} sub={tx.detailsDesc} />
         <div className="card wide">
           <ProfileCard />
           <div className="notice">
@@ -286,22 +285,21 @@ export default function RegisterWizard({
           </div>
           <h2>{tx.preferredDate}</h2>
           <label className="field">
-            <span>{tx.date}</span>
+            <span><RequiredLabel text={tx.date} /></span>
             <select value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)}>
-              <option value="">{tx.selectDate}</option>
+              <option value={ANY_DATE}>{tx.anyDate}</option>
               {days.map((d) => (
                 <option key={d.value} value={d.value}>
                   {d.label}
                 </option>
               ))}
-              <option value={ANY_DATE}>{tx.anyDate}</option>
             </select>
           </label>
           <p className="small muted">{tx.notGuaranteed}</p>
         </div>
         <div className="card wide">
           <div className="eyebrow">{tx.requirementsEyebrow}</div>
-          <h2 style={{ marginTop: 6 }}>{tx.qualifications}</h2>
+          <h2 style={{ marginTop: 6 }}><RequiredLabel text={tx.qualifications} /></h2>
           <Qualifications lang={lang} />
           <label className="choice">
             <input type="checkbox" checked={ackQualifications} onChange={(e) => setAckQualifications(e.target.checked)} />
@@ -310,7 +308,7 @@ export default function RegisterWizard({
         </div>
         <div className="card wide">
           <div className="eyebrow">{tx.rulesEyebrow}</div>
-          <h2 style={{ marginTop: 6 }}>{tx.rules}</h2>
+          <h2 style={{ marginTop: 6 }}><RequiredLabel text={tx.rules} /></h2>
           <RuleAndRegulations lang={lang} />
           <label className="choice">
             <input type="checkbox" checked={ackRules} onChange={(e) => setAckRules(e.target.checked)} />
@@ -325,14 +323,14 @@ export default function RegisterWizard({
   if (step === "eligibility")
     return (
       <>
-        <Header eyebrow={tx.step(2, 4)} title={tx.eligibilityTitle} sub={tx.eligibilityDesc} />
+        <Header eyebrow={stepLabel} title={tx.eligibilityTitle} sub={tx.eligibilityDesc} />
         {doubles && (
           <div className="card wide">
             <h2 style={{ marginTop: 0 }}>{tx.partnerTitle}</h2>
             <div className="notice">{tx.partnerNotice}</div>
             <div className="grid" style={{ marginTop: 14 }}>
               <label className="field">
-                <span>{tx.partnerName}</span>
+                <span><RequiredLabel text={tx.partnerName} /></span>
                 <input value={partner.name} onChange={(e) => setPartner({ ...partner, name: e.target.value })} />
               </label>
               <label className="field">
@@ -363,7 +361,7 @@ export default function RegisterWizard({
             </div>
           ))}
           <div className="notice yellow">{tx.redYellow}</div>
-          <Actions onNext={nextFromEligibility} back="details" />
+          <Actions onNext={nextFromEligibility} back="details" label={hasTitles ? t.common.continue : tx.reviewButton} />
         </div>
       </>
     );
@@ -373,7 +371,7 @@ export default function RegisterWizard({
     return (
       <>
         <Header
-          eyebrow={tx.step(3, 4)}
+          eyebrow={stepLabel}
           title={tx.titlesTitle}
           sub={tx.titlesDesc}
         />
@@ -406,15 +404,26 @@ export default function RegisterWizard({
             <div className="add-box">
               <div className="grid">
                 <label className="field">
-                  <span>{tx.tTournament}</span>
+                  <span><RequiredLabel text={tx.tTournament} /></span>
                   <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={tx.tTournamentPh} />
                 </label>
                 <label className="field">
-                  <span>{tx.tCategory}</span>
-                  <input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} placeholder={tx.tCategoryPh} />
+                  <span><RequiredLabel text={tx.tCategory} /></span>
+                  <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
+                    <option value="">{tx.tCategoryPh}</option>
+                    {CHAMPION_CATEGORIES.map((g) => (
+                      <optgroup key={g.group} label={g.group === "SINGLES" ? t.common.singles : t.common.doubles}>
+                        {g.items.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
                 </label>
                 <label className="field">
-                  <span>{tx.tYear}</span>
+                  <span><RequiredLabel text={tx.tYear} /></span>
                   <input inputMode="numeric" maxLength={4} value={draft.year} onChange={(e) => setDraft({ ...draft, year: e.target.value.replace(/\D/g, "") })} placeholder="2025" />
                 </label>
               </div>
@@ -442,7 +451,7 @@ export default function RegisterWizard({
     <label className="choice">
       <input type="checkbox" checked={consent[key]} onChange={(e) => setConsent({ ...consent, [key]: e.target.checked })} />
       <span>
-        <b>{title}</b>
+        <b><RequiredLabel text={title} /></b>
         <small>{body}</small>
       </span>
     </label>
@@ -489,7 +498,7 @@ export default function RegisterWizard({
         {check("photo_video", tx.photoTitle, tx.photoBody)}
         {check("marketing", tx.marketingTitle, tx.marketingBody)}
         {check("accuracy", tx.accuracyTitle, tx.accuracyBody)}
-        <Actions onNext={submit} back="titles" label={tx.submit} />
+        <Actions onNext={submit} back={hasTitles ? "titles" : "eligibility"} label={tx.submit} />
       </div>
     </>
   );

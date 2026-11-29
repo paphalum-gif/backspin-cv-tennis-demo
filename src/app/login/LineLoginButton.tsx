@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { dict } from "@/lib/i18n";
+import { dict, type Lang } from "@/lib/i18n";
 
-export default function LineLoginButton({ text }: { text: ReturnType<typeof dict>["login"] }) {
+export default function LineLoginButton({ lang }: { lang: Lang }) {
+  const text = dict(lang).login;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -1,4 +1,4 @@
-export const GENDERS = ["Female", "Male", "Prefer not to say"] as const;
+export const GENDERS = ["Female", "Male", "LGBTQIA+", "Prefer not to say"] as const;
 
 export const EXPERIENCE: { label: string; years: number }[] = [
   { label: "< 1 year", years: 0.5 },
@@ -54,3 +54,21 @@ export const SKILLS: { key: string; options: string[]; default: string }[] = [
     default: "Can keep the rally going",
   },
 ];
+
+/** Categories a player can pick when adding a championship title. Format and level feed the eligibility check. */
+export type ChampionCategory = { name: string; format: "SINGLES" | "DOUBLES"; level: number };
+
+const TITLE_LEVELS = [2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
+const category = (prefix: string, format: ChampionCategory["format"]) =>
+  TITLE_LEVELS.map((level) => ({ name: `${prefix} ${level.toFixed(1)}`, format, level }));
+
+export const CHAMPION_CATEGORIES: { group: ChampionCategory["format"]; items: ChampionCategory[] }[] = [
+  { group: "SINGLES", items: [...category("Men's Singles", "SINGLES"), ...category("Women's Singles", "SINGLES")] },
+  {
+    group: "DOUBLES",
+    items: [...category("Men's Doubles", "DOUBLES"), ...category("Women's Doubles", "DOUBLES"), ...category("Mixed Doubles", "DOUBLES")],
+  },
+];
+
+export const findChampionCategory = (name: string) =>
+  CHAMPION_CATEGORIES.flatMap((g) => g.items).find((c) => c.name === name) ?? null;

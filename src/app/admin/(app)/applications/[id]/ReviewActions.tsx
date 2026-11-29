@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import RequiredLabel from "@/components/RequiredLabel";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Registration } from "@/lib/admin/types";
@@ -104,7 +105,7 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
         {rejecting && (
           <div style={{ marginTop: 14 }}>
             <label className="field">
-              <span>Reason for rejection *</span>
+              <span><RequiredLabel text="Reason for rejection *" /></span>
               <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />
             </label>
             <div className="actions">

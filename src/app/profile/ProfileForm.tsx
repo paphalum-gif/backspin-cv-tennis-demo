@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import RequiredLabel from "@/components/RequiredLabel";
 import { useRouter } from "next/navigation";
 import { useForm, type RegisterOptions } from "react-hook-form";
 import { createClient } from "@/lib/supabase/client";
@@ -240,7 +241,7 @@ export default function ProfileForm({ player, fallbackEmail, lang }: { player: P
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className={`field${error ? " invalid" : ""}`}>
-      <span>{label}</span>
+      <span><RequiredLabel text={label} /></span>
       {children}
       {error && <small className="field-error">{error}</small>}
     </label>

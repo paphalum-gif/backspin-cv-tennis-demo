@@ -14,7 +14,7 @@ export default async function LoginPage() {
         <Logo />
         <h1>{t.login.title}</h1>
         <p className="muted">{t.login.desc}</p>
-        <LineLoginButton text={t.login} />
+        <LineLoginButton lang={lang} />
         <p className="muted small">{t.login.note}</p>
       </section>
     </main>
