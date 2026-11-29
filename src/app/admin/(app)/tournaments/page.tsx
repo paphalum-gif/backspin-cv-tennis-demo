@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import { listTournaments, requireAdmin } from "@/lib/admin/server";
 
 export default async function TournamentsPage() {
@@ -11,7 +12,7 @@ export default async function TournamentsPage() {
           <h1>Tournaments</h1>
           <div className="muted">Create and manage reusable tournaments.</div>
         </div>
-        <Link className="btn" href="/admin/tournaments/new">
+        <Link className="btn" href="/admin/tournaments/new"><LinkPending />
           + Create Tournament
         </Link>
       </div>
@@ -26,10 +27,10 @@ export default async function TournamentsPage() {
               <span className="badge blue">{x.status}</span>
             </div>
             <div className="actions" style={{ justifyContent: "flex-start" }}>
-              <Link className="btn secondary" href={`/admin?t=${x.tournament_id}`}>
+              <Link className="btn secondary" href={`/admin?t=${x.tournament_id}`}><LinkPending />
                 Open Dashboard
               </Link>
-              <Link className="btn ghost" href={`/admin/tournaments/${x.tournament_id}/edit`}>
+              <Link className="btn ghost" href={`/admin/tournaments/${x.tournament_id}/edit`}><LinkPending />
                 Edit
               </Link>
             </div>

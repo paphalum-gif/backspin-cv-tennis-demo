@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import { notFound, redirect } from "next/navigation";
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
@@ -29,7 +30,7 @@ export default async function UploadSlipPage({ params }: { params: Promise<{ id:
       </div>
       <div className="card wide">
         <PaymentForm registrationId={id} lang={lang} />
-        <Link className="btn secondary" href={`/applications/${id}/pay`}>{t.payment.backToDetails}</Link>
+        <Link className="btn secondary" href={`/applications/${id}/pay`}><LinkPending />{t.payment.backToDetails}</Link>
       </div>
     </PlayerShell>
   );

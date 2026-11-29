@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Spinner from "@/components/Spinner";
 import RequiredLabel from "@/components/RequiredLabel";
 import { useRouter } from "next/navigation";
 import { useForm, type RegisterOptions } from "react-hook-form";
@@ -39,6 +40,7 @@ export default function ProfileForm({ player, fallbackEmail, lang }: { player: P
   const common = dict(lang).common;
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false); // saved; next page is loading
 
   const {
     register,
@@ -105,6 +107,7 @@ export default function ProfileForm({ player, fallbackEmail, lang }: { player: P
       }
       const { error } = await db.from("players").update(update).eq("player_id", player.player_id);
       if (error) throw error;
+      setLeaving(true);
       router.push("/profile/skill");
       router.refresh();
     } catch (err) {
@@ -230,8 +233,8 @@ export default function ProfileForm({ player, fallbackEmail, lang }: { player: P
       </div>
       {error && <div className="notice red">{error}</div>}
       <div className="actions">
-        <button className="btn" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? common.saving : tx.next}
+        <button className="btn" type="submit" disabled={isSubmitting || leaving}>
+          {isSubmitting || leaving ? <><Spinner />{common.saving}</> : tx.next}
         </button>
       </div>
     </form>

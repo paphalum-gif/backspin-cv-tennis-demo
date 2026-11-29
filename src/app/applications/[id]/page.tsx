@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import { notFound } from "next/navigation";
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
@@ -64,11 +65,11 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
         <div className="actions">
           {s === "PAYMENT_REQUIRED" ? (
             <>
-              <Link className="btn secondary" href="/applications">{tx.myApplications}</Link>
-              <Link className="btn" href={`/applications/${a.registration_id}/pay`}>{tx.payNow}</Link>
+              <Link className="btn secondary" href="/applications"><LinkPending />{tx.myApplications}</Link>
+              <Link className="btn" href={`/applications/${a.registration_id}/pay`}><LinkPending />{tx.payNow}</Link>
             </>
           ) : (
-            <Link className="btn" href="/applications">{tx.viewMyApplications}</Link>
+            <Link className="btn" href="/applications"><LinkPending />{tx.viewMyApplications}</Link>
           )}
         </div>
       </div>

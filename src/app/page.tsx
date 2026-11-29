@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ensurePlayer, isProfileComplete, type Player } from "@/lib/players";
+import { ensurePlayer, hasSavedProfile, type Player } from "@/lib/players";
 import PlayerShell from "@/components/PlayerShell";
+import LinkPending from "@/components/LinkPending";
 import TournamentView from "@/components/TournamentView";
 import { fmtDate, getTournament, isRegistrationOpen, listOpenTournaments } from "@/lib/tournaments";
 import { getI18n } from "@/lib/lang";
@@ -32,7 +33,7 @@ export default async function Home() {
     );
   }
 
-  if (!isProfileComplete(player)) redirect("/profile");
+  if (!hasSavedProfile(player)) redirect("/profile");
 
   const tournaments = await listOpenTournaments(supabase);
 
@@ -55,6 +56,7 @@ export default async function Home() {
         <div className="stack">
           {tournaments.map((x) => (
             <Link key={x.tournament_id} href={`/tournaments/${x.tournament_id}`} className="card card-link">
+              <LinkPending />
               <h2 style={{ margin: "0 0 6px" }}>{x.name}</h2>
               <p className="muted" style={{ margin: 0 }}>
                 {fmtDate(x.start_at, lang)}–{fmtDate(x.end_at, lang)} · {x.venue || "Backspin Tennis Club"}

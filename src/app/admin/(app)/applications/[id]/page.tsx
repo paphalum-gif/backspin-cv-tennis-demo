@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/server";
 import type { Registration } from "@/lib/admin/types";
@@ -48,7 +49,7 @@ export default async function ReviewPage({
           <h1>Application Review</h1>
           <div className="muted">Applicant, eligibility, history and payment review</div>
         </div>
-        <Link className="btn ghost" href={backHref}>
+        <Link className="btn ghost" href={backHref}><LinkPending />
           Back
         </Link>
       </div>

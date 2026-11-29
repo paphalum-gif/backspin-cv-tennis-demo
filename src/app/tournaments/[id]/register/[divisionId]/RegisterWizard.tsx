@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Spinner from "@/components/Spinner";
+import LinkPending from "@/components/LinkPending";
 import RequiredLabel from "@/components/RequiredLabel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -243,12 +245,12 @@ export default function RegisterWizard({
             {t.common.back}
           </button>
         ) : (
-          <Link className="btn secondary" href={`/tournaments/${tournament.tournament_id}`}>
+          <Link className="btn secondary" href={`/tournaments/${tournament.tournament_id}`}><LinkPending />
             {t.common.back}
           </Link>
         )}
         <button className="btn" type="button" onClick={onNext} disabled={busy}>
-          {busy ? t.common.pleaseWait : label}
+          {busy ? <><Spinner />{t.common.pleaseWait}</> : label}
         </button>
       </div>
     </>

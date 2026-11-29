@@ -9,7 +9,7 @@ import { getLang } from "@/lib/lang";
 export default async function RegisterPage({ params }: { params: Promise<{ id: string; divisionId: string }> }) {
   const { id, divisionId } = await params;
   const { supabase, player } = await requirePlayer();
-  if (!isProfileComplete(player)) redirect("/profile");
+  if (!isProfileComplete(player)) redirect("/profile?complete=1");
 
   const data = await getTournament(supabase, id);
   if (!data) notFound();

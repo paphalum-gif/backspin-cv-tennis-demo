@@ -1,13 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import Spinner from "@/components/Spinner";
+import LinkPending from "@/components/LinkPending";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { SKILLS } from "@/lib/profile-options";
+import { SKILLS, suggestedLevel } from "@/lib/profile-options";
 import { dict, opt, type Lang } from "@/lib/i18n";
 
-export default function SkillForm({ playerId, saved, lang }: { playerId: string; saved: Record<string, string>; lang: Lang }) {
+export default function SkillForm({
+  playerId,
+  saved,
+  levelMethod,
+  lang,
+}: {
+  playerId: string;
+  saved: Record<string, string>;
+  /** How the current level was set; only a questionnaire level is recalculated here. */
+  levelMethod: string | null;
+  lang: Lang;
+}) {
   const t = dict(lang);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -21,14 +34,21 @@ export default function SkillForm({ playerId, saved, lang }: { playerId: string;
     const skill = Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key) ?? x.default)]));
     const { error } = await createClient()
       .from("players")
-      .update({ skill_profile: skill, updated_at: new Date().toISOString() })
+      .update({
+        skill_profile: skill,
+        // Suggested level from the answers; not shown to the player. Never overwrite a level set another way.
+        ...(levelMethod === null || levelMethod === "SKILL_QUESTIONNAIRE"
+          ? { level: suggestedLevel(skill), level_method: "SKILL_QUESTIONNAIRE", level_assessed_at: new Date().toISOString() }
+          : {}),
+        updated_at: new Date().toISOString(),
+      })
       .eq("player_id", playerId);
     if (error) {
       setError(`${t.profile.skillSaveError} ${error.message}`);
       setBusy(false);
       return;
     }
-    router.push("/");
+    router.push("/profile/level");
     router.refresh();
   }
 
@@ -51,11 +71,11 @@ export default function SkillForm({ playerId, saved, lang }: { playerId: string;
       <div className="notice">{t.profile.skillNote}</div>
       {error && <div className="notice red">{error}</div>}
       <div className="actions">
-        <Link className="btn secondary" href="/profile">
+        <Link className="btn secondary" href="/profile"><LinkPending />
           {t.common.back}
         </Link>
         <button className="btn" type="submit" disabled={busy}>
-          {busy ? t.common.saving : t.profile.skillSubmit}
+          {busy ? <><Spinner />{t.common.saving}</> : t.profile.skillSubmit}
         </button>
       </div>
     </form>

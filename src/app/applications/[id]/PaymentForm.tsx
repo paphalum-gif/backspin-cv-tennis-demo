@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Spinner from "@/components/Spinner";
 import RequiredLabel from "@/components/RequiredLabel";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -57,7 +58,7 @@ export default function PaymentForm({ registrationId, lang }: { registrationId: 
       </label>
       <div className="notice">{tx.reviewNote}</div>
       {error && <div className="notice red">{error}</div>}
-      <button className="btn" type="submit" disabled={busy}>{busy ? tx.submitting : tx.submit}</button>
+      <button className="btn" type="submit" disabled={busy}>{busy ? <><Spinner />{tx.submitting}</> : tx.submit}</button>
     </form>
   );
 }

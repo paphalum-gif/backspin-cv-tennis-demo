@@ -9,6 +9,12 @@ export type Player = {
   line_id: string | null;
   date_of_birth: string | null;
   gender: string | null;
+  level: number | null;
+  level_method: string | null;
+  level_assessed_at: string | null;
+  self_level: number | null;
+  self_level_answered_at: string | null;
+  level_evidence_path: string | null;
   [key: string]: unknown;
 };
 
@@ -115,6 +121,15 @@ export async function ensurePlayer(db: SupabaseClient, user: User): Promise<Play
   return syncPlayerIdentity(db, data as Player, line);
 }
 
+/**
+ * The player has saved the profile form at least once. Login and browsing only
+ * need this, so a returning player lands on the home page.
+ */
+export function hasSavedProfile(p: Player) {
+  return Boolean(p.phone && p.date_of_birth && p.gender);
+}
+
+/** Every field required for registration (some were added after launch). Checked when registering. */
 export function isProfileComplete(p: Player) {
   return Boolean(
     p.phone && p.date_of_birth && p.gender && p.line_id && p.emergency_contact_name && p.emergency_contact_phone,

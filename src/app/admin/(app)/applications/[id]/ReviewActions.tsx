@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Spinner from "@/components/Spinner";
 import RequiredLabel from "@/components/RequiredLabel";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -82,13 +83,13 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
         <div className="actions stack">
           {status === "PAYMENT_SUBMITTED" && (
             <button className="btn" onClick={confirm} disabled={busy}>
-              Confirm Payment / Application
+              {busy && <Spinner />}Confirm Payment / Application
             </button>
           )}
           {status === "WAITING_LIST" && (
             <>
               <button className="btn" onClick={release} disabled={busy}>
-                Release Slot
+                {busy && <Spinner />}Release Slot
               </button>
               <button className="btn ghost" onClick={() => router.push(backHref)} disabled={busy}>
                 Keep on Waiting List
@@ -113,7 +114,7 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
                 Cancel
               </button>
               <button className="btn danger" onClick={reject} disabled={busy}>
-                Confirm Reject
+                {busy && <Spinner />}Confirm Reject
               </button>
             </div>
           </div>

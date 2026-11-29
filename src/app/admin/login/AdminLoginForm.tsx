@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Spinner from "@/components/Spinner";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -45,7 +46,7 @@ export default function AdminLoginForm() {
       </label>
       {error && <div className="notice red">{error}</div>}
       <button className="btn" type="submit" disabled={busy} style={{ width: "100%", marginTop: 18 }}>
-        {busy ? "Signing in…" : "Sign in"}
+        {busy ? <><Spinner />Signing in…</> : "Sign in"}
       </button>
     </form>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import { listTournaments, loadTournamentData, pickTournament, requireAdmin } from "@/lib/admin/server";
 import TournamentPicker from "../TournamentPicker";
 import { EligibilityBadge, StatusBadge } from "../StatusBadge";
@@ -40,7 +41,7 @@ export default async function WaitingPage({ searchParams }: { searchParams: Prom
                     <td><EligibilityBadge value={a.eligibility_result} /></td>
                     <td><StatusBadge value={a.registration_status} /></td>
                     <td>
-                      <Link className="btn secondary" href={`/admin/applications/${a.registration_id}?t=${a.tournament_id}`}>
+                      <Link className="btn secondary" href={`/admin/applications/${a.registration_id}?t=${a.tournament_id}`}><LinkPending />
                         Open
                       </Link>
                     </td>

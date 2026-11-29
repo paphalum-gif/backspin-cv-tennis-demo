@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Spinner from "@/components/Spinner";
 import { createClient } from "@/lib/supabase/client";
 import { dict, type Lang } from "@/lib/i18n";
 
@@ -30,7 +31,7 @@ export default function LineLoginButton({ lang }: { lang: Lang }) {
   return (
     <>
       <button className="btn line" onClick={login} disabled={busy}>
-        {busy ? text.opening : text.button}
+        {busy ? <><Spinner />{text.opening}</> : text.button}
       </button>
       {error && (
         <div className="notice red">

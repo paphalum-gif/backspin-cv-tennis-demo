@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import { notFound, redirect } from "next/navigation";
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
@@ -51,8 +52,8 @@ export default async function PayPage({ params }: { params: Promise<{ id: string
         <p className="muted">{tx.account}</p>
         <div className="notice yellow">{tx.deadline(fmtDateTime(a.tournaments?.payment_deadline_at, lang))}</div>
         <div className="actions">
-          <Link className="btn secondary" href={`/applications/${id}`}>{tx.payLater}</Link>
-          <Link className="btn" href={`/applications/${id}/pay/upload`}>{tx.paid}</Link>
+          <Link className="btn secondary" href={`/applications/${id}`}><LinkPending />{tx.payLater}</Link>
+          <Link className="btn" href={`/applications/${id}/pay/upload`}><LinkPending />{tx.paid}</Link>
         </div>
       </div>
     </PlayerShell>

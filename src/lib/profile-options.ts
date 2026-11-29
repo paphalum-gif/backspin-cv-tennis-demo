@@ -55,6 +55,36 @@ export const SKILLS: { key: string; options: string[]; default: string }[] = [
   },
 ];
 
+/** Self-assessed playing levels on the Playing Level page ("I don't know" is stored as no level). */
+export const SELF_LEVELS = [2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5];
+
+/** Level methods the profile flow may recalculate; ADMIN and TOURNAMENT_RESULT are never overwritten. */
+export const RECALCULATED_METHODS = [null, "SKILL_QUESTIONNAIRE", "SELF"] as const;
+
+/**
+ * Final level from the Playing Level page:
+ * - knows their level and attached evidence: trust their level (SELF)
+ * - otherwise ("I don't know", or no evidence): the suggested level from the skill answers
+ */
+export function resolveLevel(selfLevel: number | null, hasEvidence: boolean, suggested: number) {
+  return selfLevel !== null && hasEvidence
+    ? { level: selfLevel, method: "SELF" as const }
+    : { level: suggested, method: "SKILL_QUESTIONNAIRE" as const };
+}
+
+/** Score of each skill answer, by its position in `options` (lowest to highest). */
+export const SKILL_SCORES = [3.0, 3.5, 4.0, 4.5];
+
+/**
+ * Suggested level from the five skill answers: average the scores, then round
+ * up to the next half step (e.g. 3.6 -> 4.0, 3.5 -> 3.5).
+ */
+export function suggestedLevel(skill: Record<string, string>) {
+  const scores = SKILLS.map((x) => SKILL_SCORES[Math.max(0, x.options.indexOf(skill[x.key] ?? x.default))] ?? SKILL_SCORES[0]);
+  const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+  return Math.ceil(Math.round(avg * 2 * 1000) / 1000) / 2;
+}
+
 /** Categories a player can pick when adding a championship title. Format and level feed the eligibility check. */
 export type ChampionCategory = { name: string; format: "SINGLES" | "DOUBLES"; level: number };
 

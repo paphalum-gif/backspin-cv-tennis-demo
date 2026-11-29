@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import RulesText from "@/components/RulesText";
 import RuleAndRegulations from "@/components/RuleAndRegulations";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -128,7 +129,7 @@ export default async function TournamentView({
                 <div className="category-foot">
                   <span className={`badge ${!open || !div.is_open || (blocked && !existing) ? "red" : full ? "yellow" : "green"}`}>{badge}</span>
                   {existing ? (
-                    <Link className="btn secondary" href={`/applications/${existing}`}>
+                    <Link className="btn secondary" href={`/applications/${existing}`}><LinkPending />
                       {tx.viewApplication}
                     </Link>
                   ) : open && div.is_open && blocked ? (
@@ -136,7 +137,7 @@ export default async function TournamentView({
                       {tx.notEligible}
                     </button>
                   ) : open && div.is_open ? (
-                    <Link className={`btn ${full ? "secondary" : ""}`} href={`/tournaments/${id}/register/${div.division_id}`}>
+                    <Link className={`btn ${full ? "secondary" : ""}`} href={`/tournaments/${id}/register/${div.division_id}`}><LinkPending />
                       {full ? tx.joinWaiting : tx.register}
                     </Link>
                   ) : (

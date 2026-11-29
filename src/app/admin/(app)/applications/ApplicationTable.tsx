@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import LinkPending from "@/components/LinkPending";
 import Link from "next/link";
 import { REGISTRATION_STATUSES, type Registration } from "@/lib/admin/types";
 import { EligibilityBadge, StatusBadge } from "../StatusBadge";
@@ -65,7 +66,7 @@ export default function ApplicationTable({
                       <Link
                         className="btn secondary"
                         href={`/admin/applications/${a.registration_id}${tournamentId ? `?t=${tournamentId}` : ""}`}
-                      >
+                      ><LinkPending />
                         Review
                       </Link>
                     </td>

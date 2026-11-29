@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import { listTournaments, loadTournamentData, pickTournament, requireAdmin } from "@/lib/admin/server";
 import { money } from "@/lib/admin/types";
 import TournamentPicker from "./TournamentPicker";
@@ -19,7 +20,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <h1>Tournament Dashboard</h1>
           <div className="muted">Overview of registrations, payments, capacity and waiting list</div>
         </div>
-        <Link className="btn" href="/admin/tournaments/new">
+        <Link className="btn" href="/admin/tournaments/new"><LinkPending />
           + Create Tournament
         </Link>
       </div>
@@ -47,7 +48,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <h2 style={{ margin: 0 }}>Category Overview</h2>
                 <div className="muted">Capacity and registration status for this tournament</div>
               </div>
-              <Link className="btn secondary" href={`/admin/applications?t=${tournament.tournament_id}`}>
+              <Link className="btn secondary" href={`/admin/applications?t=${tournament.tournament_id}`}><LinkPending />
                 View Applications
               </Link>
             </div>

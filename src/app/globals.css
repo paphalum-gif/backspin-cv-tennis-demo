@@ -194,3 +194,14 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .field.invalid input, .field.invalid select { border-color: #b42318; }
 .field .field-error { color: #b42318; font-weight: 500; }
 .req { color: #d92d20; }
+/* Loading */
+.spinner {
+  display: inline-block; width: 1em; height: 1em; margin-right: 8px; vertical-align: -0.15em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.page-loading { display: flex; justify-content: center; align-items: center; min-height: 40vh; color: var(--blue); font-size: 28px; }
+.page-loading .spinner { margin: 0; border-width: 3px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+.level-result { font-size: 64px; font-weight: 800; line-height: 1.1; color: var(--blue); margin: 8px 0; }

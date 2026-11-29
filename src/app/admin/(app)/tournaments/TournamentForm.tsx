@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Spinner from "@/components/Spinner";
+import LinkPending from "@/components/LinkPending";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -221,7 +223,7 @@ export default function TournamentForm({ tournament, divisions }: { tournament?:
           <h1>{editing ? "Edit Tournament" : "Create Tournament"}</h1>
           <div className="muted">Create a reusable tournament and configure each category independently.</div>
         </div>
-        <Link className="btn ghost" href="/admin/tournaments">
+        <Link className="btn ghost" href="/admin/tournaments"><LinkPending />
           Cancel
         </Link>
       </div>
@@ -329,11 +331,11 @@ export default function TournamentForm({ tournament, divisions }: { tournament?:
         </div>
         {error && <div className="notice red">{error}</div>}
         <div className="actions">
-          <Link className="btn ghost" href="/admin/tournaments">
+          <Link className="btn ghost" href="/admin/tournaments"><LinkPending />
             Cancel
           </Link>
           <button className="btn" type="submit" disabled={busy}>
-            {busy ? "Saving…" : editing ? "Save Changes" : "Create Tournament"}
+            {busy ? <><Spinner />Saving…</> : editing ? "Save Changes" : "Create Tournament"}
           </button>
         </div>
       </div>
