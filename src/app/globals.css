@@ -120,3 +120,4 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .player-bar nav button:hover { background: #eef3fb; color: var(--blue); }
 .logo-img { display: block; margin: 0 auto 14px; border-radius: 18px; }
 .logo-mark { display: block; border-radius: 9px; flex: none; }
+.stack > .card { width: 100%; }
