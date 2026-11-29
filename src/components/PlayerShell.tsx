@@ -1,23 +1,37 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/Logo";
+import Image from "next/image";
+import LangToggle from "@/components/LangToggle";
+import { getLang, shellText } from "@/lib/lang";
 
-export default function PlayerShell({ children }: { children: React.ReactNode }) {
+export default async function PlayerShell({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
+  const t = shellText(lang);
   return (
     <>
       <header className="player-bar">
         <Link href="/" className="player-brand">
-          <LogoMark />
-          <span>BACKSPIN</span>
+          <Image src="/logo.jpg" alt="Backspin" width={44} height={44} priority />
+          <span>
+            BACKSPIN <span className="sep">/</span> PLAYER
+          </span>
         </Link>
-        <nav>
-          <Link href="/">Tournaments</Link>
-          <Link href="/applications">My Applications</Link>
-          <Link href="/history">History</Link>
-          <Link href="/profile">Profile</Link>
-          <form action="/auth/signout" method="post">
-            <button type="submit">Sign out</button>
-          </form>
-        </nav>
+        <div className="player-actions">
+          <details className="account-menu">
+            <summary className="pill">{t.signedIn}</summary>
+            <div className="menu">
+              <Link href="/applications">{t.applications}</Link>
+              <Link href="/history">{t.history}</Link>
+              <Link href="/profile">{t.profile}</Link>
+              <form action="/auth/signout" method="post">
+                <button type="submit">{t.signOut}</button>
+              </form>
+            </div>
+          </details>
+          <Link href="/" className="outline-btn">
+            {t.tournaments}
+          </Link>
+          <LangToggle lang={lang} />
+        </div>
       </header>
       <main className="page">{children}</main>
     </>
