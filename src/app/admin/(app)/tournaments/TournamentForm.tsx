@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Division, Tournament } from "@/lib/admin/types";
+import { DEFAULT_RULES } from "@/lib/tournaments";
 
 const LEVELS = ["3.0", "3.5", "4.0", "4.5", "5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0", "9.5", "10.0"];
 const STATUSES = ["Draft", "Open", "Closed", "Completed"];
@@ -324,7 +325,7 @@ export default function TournamentForm({ tournament, divisions }: { tournament?:
             {tournament?.payment_qr_path && <small className="muted">QR on file. Choose a new one to replace it.</small>}
           </label>
           <Area label="Rules (Thai)" name="rules_th" rows={6} defaultValue={tournament?.rules_th} />
-          <Area label="Rules (English)" name="rules_en" rows={6} defaultValue={tournament?.rules_en} />
+          <Area label="Rules (English)" name="rules_en" rows={6} defaultValue={tournament?.rules_en || DEFAULT_RULES} />
         </div>
         {error && <div className="notice red">{error}</div>}
         <div className="actions">

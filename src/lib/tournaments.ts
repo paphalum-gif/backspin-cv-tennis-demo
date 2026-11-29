@@ -51,8 +51,19 @@ export const fmtDateTime = (iso: string | null | undefined) =>
       })
     : "—";
 
-export const DEFAULT_RULES =
-  "Round Robin · 1 set / 6 games. At 5–5, play a 7-point tiebreak. Deuce is Sudden Death / No-Ad. Check in at least 1 hour before your match. A 15-minute late arrival is a forfeit. Organizer / umpire decision is final.";
+export const DEFAULT_RULES = [
+  "Tournament Format & Rules",
+  "• The tournament will be played in a Round Robin format, with each match consisting of one 6-game set.",
+  "• If the score reaches 5–5, a 7-point tiebreak will determine the winner of the match.",
+  "• If Deuce, Sudden Death (No-Ad Scoring) will apply. The next point decides the game, and the receiving player/team may choose the receiving side.",
+  "• In Mixed Doubles, male players must serve to and receive from male players, while female players must serve to and receive from female players.",
+  "• The player or team with the highest total points in each group will be declared the Champion, while the second-highest will be awarded Runner-up.",
+  "• All matches will be played with two new Babolat tennis balls.",
+  "• Players must complete check-in at least 1 hour before their scheduled match.",
+  "• Any player arriving more than 15 minutes late will forfeit the match.",
+  "• Matches will be officiated by officials certified by the Lawn Tennis Association of Thailand (LTAT).",
+  "• All decisions made by the Tournament Organizer and Match Officials are final.",
+].join("\n");
 
 export const STATUS_LABEL: Record<string, string> = {
   SUBMITTED: "Submitted",
