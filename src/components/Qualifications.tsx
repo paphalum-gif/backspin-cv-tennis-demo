@@ -1,5 +1,8 @@
 /** Eligibility & Tournament Regulations shown on Register 1. */
-export default function Qualifications() {
+import type { Lang } from "@/lib/i18n";
+
+export default function Qualifications({ lang = "en" }: { lang?: Lang }) {
+  if (lang === "th") return <QualificationsTh />;
   return (
     <div className="legal legal-rich">
       <h3>Eligibility &amp; Tournament Regulations</h3>
@@ -46,6 +49,62 @@ export default function Qualifications() {
       <p>
         Any applicant found to be ineligible may have their registration cancelled at any time. If an eligibility violation is
         discovered during the tournament, the player will be immediately disqualified, and <strong>no registration fee will be refunded under</strong> any circumstances.
+      </p>
+    </div>
+  );
+}
+
+function QualificationsTh() {
+  return (
+    <div className="legal legal-rich">
+      <h3>เงื่อนไขการรับสมัคร คุณสมบัติผู้สมัครและข้อกำหนดการแข่งขัน</h3>
+      <p>
+        การแข่งขัน <strong>Backspin Tournament</strong> จัดขึ้นสำหรับนักเทนนิสสมัครเล่นเท่านั้น
+        ผู้สมัครทุกท่านควรตรวจสอบคุณสมบัติของตนเองก่อนสมัคร โดยมีรายละเอียดดังนี้
+      </p>
+
+      <h4>สิทธิ์ในการสมัครแข่งขัน</h4>
+      <ul>
+        <li>
+          ผู้ที่เคยคว้าแชมป์ในรายการ Backspin Tournament จะไม่สามารถสมัครแข่งขันใน <strong>ประเภทและระดับเดิม</strong>{" "}
+          ที่เคยได้รับตำแหน่งแชมป์ไป
+        </li>
+        <li>
+          การแข่งขัน <strong>ประเภทเดี่ยว (Singles)</strong> และ <strong>ประเภทคู่ (Doubles)</strong> ถือเป็นการแข่งขันคนละประเภท
+          ดังนั้นผู้ที่เคยเป็นแชมป์ประเภทเดี่ยว จึงสามารถสมัครประเภทคู่ในระดับเดียวกันได้ หากไม่เคยได้รับตำแหน่งแชมป์ประเภทคู่มาก่อน
+        </li>
+      </ul>
+
+      <h4>คุณสมบัติของผู้สมัคร</h4>
+      <p>ผู้สมัครจะต้องมีคุณสมบัติดังต่อไปนี้</p>
+      <ul>
+        <li>
+          ไม่เคยเป็นนักกีฬาเทนนิส<strong>ทีมชาติ ระดับภูมิภาค ระดับจังหวัด หรือเป็นตัวแทนมหาวิทยาลัยหรือสถาบันการศึกษา</strong>
+          ในการแข่งขันอย่างเป็นทางการ
+        </li>
+        <li>ไม่เคยประกอบอาชีพหรือปฏิบัติหน้าที่เป็นผู้ฝึกสอนกีฬาเทนนิส ไม่ว่าจะมีหรือไม่มีใบอนุญาตผู้ฝึกสอน</li>
+        <li>
+          ไม่เป็นนักกีฬาเทนนิสอาชีพและไม่มีอันดับการแข่งขัน (Ranking) ของ<strong>สมาคมกีฬาเทนนิสแห่งประเทศไทย</strong>
+        </li>
+        <li>
+          ผู้ที่เคยแข่งขันในประเภทเยาวชน ต้องไม่เคยลงแข่งขันในรุ่นอายุ <strong>16 ปีขึ้นไป</strong>
+        </li>
+        <li>
+          ผู้สมัครที่มีอายุต่ำกว่า <strong>18 ปีบริบูรณ์</strong> ต้องได้รับความยินยอมจากผู้ปกครอง
+          และอยู่ภายใต้การดูแลของผู้ปกครองตลอดการแข่งขัน
+        </li>
+      </ul>
+
+      <h4>ข้อกำหนดเพิ่มเติม</h4>
+      <p>
+        ผู้จัดการแข่งขันขอสงวนสิทธิ์ในการตรวจสอบคุณสมบัติผู้สมัคร การจัดสาย การกำหนดรูปแบบการแข่งขัน
+        รวมถึงการพิจารณาและตีความกฎระเบียบต่าง ๆ โดยคำตัดสินของผู้จัดถือเป็นที่สิ้นสุด
+      </p>
+
+      <h4>หมายเหตุ</h4>
+      <p>
+        หากตรวจสอบพบว่าผู้สมัครมีคุณสมบัติไม่เป็นไปตามข้อกำหนด ผู้จัดการแข่งขันมีสิทธิ์ยกเลิกการสมัครหรือเพิกถอนสิทธิ์การแข่งขันได้ทันที
+        หากตรวจพบภายหลังเริ่มการแข่งขัน ผู้เข้าแข่งขันจะถูกตัดสิทธิ์ทันที และ<strong>จะไม่มีการคืนค่าสมัครในทุกกรณี</strong>
       </p>
     </div>
   );

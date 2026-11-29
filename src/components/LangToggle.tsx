@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { Lang } from "@/lib/lang";
+import type { Lang } from "@/lib/i18n";
 
 export default function LangToggle({ lang }: { lang: Lang }) {
   const router = useRouter();

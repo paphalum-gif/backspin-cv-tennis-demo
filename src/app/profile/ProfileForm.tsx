@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Player } from "@/lib/players";
 import { EXPERIENCE, GENDERS, experienceLabel, experienceYears } from "@/lib/profile-options";
+import { dict, opt, type Lang } from "@/lib/i18n";
 
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 
-export default function ProfileForm({ player, fallbackEmail }: { player: Player; fallbackEmail: string | null }) {
+export default function ProfileForm({ player, fallbackEmail, lang }: { player: Player; fallbackEmail: string | null; lang: Lang }) {
+  const tx = dict(lang).profile;
+  const common = dict(lang).common;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +27,7 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
 
     try {
       if (!player.profile_photo_path && !file) {
-        throw new Error("Please upload a profile photo before continuing.");
+        throw new Error(tx.photoRequired);
       }
       const db = createClient();
       const update: Record<string, unknown> = {
@@ -55,55 +58,59 @@ export default function ProfileForm({ player, fallbackEmail }: { player: Player;
       router.push("/profile/skill");
       router.refresh();
     } catch (err) {
-      setError(`Could not save your profile. ${err instanceof Error ? err.message : String(err)}`);
+      setError(err instanceof Error && err.message === tx.photoRequired ? tx.photoRequired : `${tx.saveError} ${err instanceof Error ? err.message : String(err)}`);
       setBusy(false);
     }
   }
 
   return (
     <form onSubmit={onSubmit}>
-      <h2>Personal Details</h2>
+      <h2>{tx.personal}</h2>
       <div className="grid">
-        <Field label="Name–Surname *" name="name" defaultValue={s(player.name)} required />
-        <Field label="Nickname" name="nickname" defaultValue={s(player.nickname)} />
-        <Field label="Phone *" name="phone" type="tel" defaultValue={s(player.phone)} required />
-        <Field label="Email *" name="email" type="email" defaultValue={s(player.email) || fallbackEmail || ""} required />
-        <Field label="Date of Birth *" name="date_of_birth" type="date" defaultValue={s(player.date_of_birth)} required />
+        <Field label={tx.name} name="name" defaultValue={s(player.name)} required />
+        <Field label={tx.nickname} name="nickname" defaultValue={s(player.nickname)} />
+        <Field label={tx.phone} name="phone" type="tel" defaultValue={s(player.phone)} required />
+        <Field label={tx.email} name="email" type="email" defaultValue={s(player.email) || fallbackEmail || ""} required />
+        <Field label={tx.dob} name="date_of_birth" type="date" defaultValue={s(player.date_of_birth)} required />
         <label className="field">
-          <span>Gender *</span>
+          <span>{tx.gender}</span>
           <select name="gender" defaultValue={s(player.gender) || GENDERS[0]} required>
             {GENDERS.map((g) => (
-              <option key={g}>{g}</option>
+              <option key={g} value={g}>
+                {opt(lang, g)}
+              </option>
             ))}
           </select>
         </label>
-        <Field label="Occupation" name="occupation" defaultValue={s(player.occupation)} />
-        <Field label="LINE ID" name="line_id" defaultValue={s(player.line_id)} />
-        <Field label="Instagram ID" name="instagram_id" defaultValue={s(player.instagram_id)} />
-        <Field label="Regular Tennis Court" name="regular_tennis_court" defaultValue={s(player.regular_tennis_court)} />
+        <Field label={tx.occupation} name="occupation" defaultValue={s(player.occupation)} />
+        <Field label={tx.lineId} name="line_id" defaultValue={s(player.line_id)} />
+        <Field label={tx.instagram} name="instagram_id" defaultValue={s(player.instagram_id)} />
+        <Field label={tx.court} name="regular_tennis_court" defaultValue={s(player.regular_tennis_court)} />
         <label className="field">
-          <span>Tennis Experience</span>
+          <span>{tx.experience}</span>
           <select name="experience" defaultValue={experienceLabel(player.tennis_experience_years as number | null)}>
             {EXPERIENCE.map((x) => (
-              <option key={x.label}>{x.label}</option>
+              <option key={x.label} value={x.label}>
+                {opt(lang, x.label)}
+              </option>
             ))}
           </select>
         </label>
-        <Field label="Medical Condition(s)" name="medical_condition" defaultValue={s(player.medical_condition)} />
-        <Field label="Emergency Contact Name" name="emergency_contact_name" defaultValue={s(player.emergency_contact_name)} />
-        <Field label="Emergency Contact No." name="emergency_contact_phone" type="tel" defaultValue={s(player.emergency_contact_phone)} />
+        <Field label={tx.medical} name="medical_condition" defaultValue={s(player.medical_condition)} />
+        <Field label={tx.emergencyName} name="emergency_contact_name" defaultValue={s(player.emergency_contact_name)} />
+        <Field label={tx.emergencyPhone} name="emergency_contact_phone" type="tel" defaultValue={s(player.emergency_contact_phone)} />
         <label className="field">
-          <span>Profile Photo {player.profile_photo_path ? "" : "*"}</span>
+          <span>{tx.photo} {player.profile_photo_path ? "" : "*"}</span>
           <input type="file" name="photo" accept="image/*" />
           <small className="muted">
-            {player.profile_photo_path ? "Photo on file. Choose a new one to replace it." : "This photo is used as your tournament photo."}
+            {player.profile_photo_path ? tx.photoOnFile : tx.photoHint}
           </small>
         </label>
       </div>
       {error && <div className="notice red">{error}</div>}
       <div className="actions">
         <button className="btn" type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Continue to Skill Profile"}
+          {busy ? common.saving : tx.next}
         </button>
       </div>
     </form>

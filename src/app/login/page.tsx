@@ -1,17 +1,21 @@
 import LineLoginButton from "./LineLoginButton";
 import { Logo } from "@/components/Logo";
+import LangToggle from "@/components/LangToggle";
+import { getI18n } from "@/lib/lang";
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const { lang, t } = await getI18n();
   return (
     <main className="wrap">
+      <div className="corner-lang">
+        <LangToggle lang={lang} />
+      </div>
       <section className="card narrow center">
         <Logo />
-        <h1>Sign in with LINE</h1>
-        <p className="muted">Use your LINE account to access Backspin.</p>
-        <LineLoginButton />
-        <p className="muted small">
-          By continuing, you agree to Backspin&apos;s terms and privacy policy.
-        </p>
+        <h1>{t.login.title}</h1>
+        <p className="muted">{t.login.desc}</p>
+        <LineLoginButton text={t.login} />
+        <p className="muted small">{t.login.note}</p>
       </section>
     </main>
   );

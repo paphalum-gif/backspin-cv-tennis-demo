@@ -1,21 +1,20 @@
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
 import ProfileForm from "./ProfileForm";
+import { getI18n } from "@/lib/lang";
 
 export default async function ProfilePage() {
   const { user, player } = await requirePlayer();
+  const { lang, t } = await getI18n();
+  const tx = t.profile;
   return (
     <PlayerShell>
-      <div className="eyebrow">SET UP YOUR PROFILE · 1/2</div>
-      <h1>Create your Backspin Profile</h1>
-      <p className="muted">
-        Complete your player details once. Your profile will be reused for future tournaments.
-      </p>
+      <div className="eyebrow">{tx.eyebrow}</div>
+      <h1>{tx.title}</h1>
+      <p className="muted">{tx.desc}</p>
       <section className="card wide">
-        <div className="notice">
-          LINE account connected. Your profile is separate from each tournament registration.
-        </div>
-        <ProfileForm player={player} fallbackEmail={user.email ?? null} />
+        <div className="notice">{tx.lineConnected}</div>
+        <ProfileForm player={player} fallbackEmail={user.email ?? null} lang={lang} />
       </section>
     </PlayerShell>
   );

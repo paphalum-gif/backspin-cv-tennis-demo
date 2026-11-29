@@ -3,12 +3,8 @@ import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
 import { money } from "@/lib/admin/types";
 import { MY_REGISTRATION_SELECT, type MyRegistration } from "@/lib/my-registrations";
-import { STATUS_LABEL, fmtDate, statusColor } from "@/lib/tournaments";
-
-const CTA: Record<string, string> = {
-  PAYMENT_REQUIRED: "Pay Now",
-  WAITING_LIST: "View Waiting List",
-};
+import { fmtDate, statusColor } from "@/lib/tournaments";
+import { getI18n } from "@/lib/lang";
 
 export default async function ApplicationsPage() {
   const { supabase, player } = await requirePlayer();
@@ -19,12 +15,15 @@ export default async function ApplicationsPage() {
     .order("submitted_at", { ascending: false });
   if (error) throw error;
   const apps = (data || []) as unknown as MyRegistration[];
+  const { lang, t } = await getI18n();
+  const tx = t.applications;
+  const CTA: Record<string, string> = { PAYMENT_REQUIRED: tx.payNow, WAITING_LIST: tx.viewWaiting };
 
   return (
     <PlayerShell>
-      <div className="eyebrow">MY APPLICATIONS</div>
-      <h1>My Applications</h1>
-      <p className="muted">Each category is tracked independently.</p>
+      <div className="eyebrow">{tx.eyebrow}</div>
+      <h1>{tx.title}</h1>
+      <p className="muted">{tx.desc}</p>
       <div className="stack">
         {apps.length ? (
           apps.map((a) => (
@@ -37,11 +36,11 @@ export default async function ApplicationsPage() {
                 <div>
                   <h2 style={{ margin: "0 0 4px" }}>{a.divisions?.name ?? "Registration"}</h2>
                   <div className="muted small">
-                    {a.tournaments?.name} · {money(a.divisions?.fee)} · Submitted {fmtDate(a.submitted_at)}
+                    {a.tournaments?.name} · {money(a.divisions?.fee)} · {tx.submitted(fmtDate(a.submitted_at, lang))}
                   </div>
                 </div>
                 <span className={`badge ${statusColor(a.registration_status)}`}>
-                  {STATUS_LABEL[a.registration_status] ?? a.registration_status}
+                  {t.status[a.registration_status] ?? a.registration_status}
                 </span>
               </div>
               {CTA[a.registration_status] && <div className="btn" style={{ marginTop: 14 }}>{CTA[a.registration_status]}</div>}
@@ -49,15 +48,12 @@ export default async function ApplicationsPage() {
           ))
         ) : (
           <div className="card center">
-            <h2>No applications yet</h2>
-            <Link className="btn" href="/">View Tournaments</Link>
+            <h2>{tx.noneTitle}</h2>
+            <Link className="btn" href="/">{tx.viewTournaments}</Link>
           </div>
         )}
       </div>
-      <div className="notice">
-        Waiting List applications do not require payment. If a slot opens, Admin releases the application and you will be asked to
-        pay. Queue position is not displayed.
-      </div>
+      <div className="notice">{tx.waitingNote}</div>
     </PlayerShell>
   );
 }

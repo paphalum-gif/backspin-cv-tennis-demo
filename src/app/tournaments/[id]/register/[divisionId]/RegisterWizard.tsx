@@ -11,6 +11,7 @@ import { SKILLS, experienceLabel } from "@/lib/profile-options";
 import { type DivisionWithCount } from "@/lib/tournaments";
 import Qualifications from "@/components/Qualifications";
 import RuleAndRegulations from "@/components/RuleAndRegulations";
+import { dateLocale, dict, opt, reasonText, type Lang } from "@/lib/i18n";
 
 export type HistoryRow = {
   external_history_id: string;
@@ -22,20 +23,15 @@ export type HistoryRow = {
   result: string | null;
 };
 
-const QUESTIONS = [
-  { key: "e1", text: "Are you currently, or have you ever been, a tennis coach?" },
-  { key: "e2", text: "Have you ever represented your country, region, province, or university in tennis competitions?" },
-  { key: "e3", text: "Have you ever won a championship in any other tennis tournament?" },
-];
+const QUESTION_KEYS = ["e1", "e2", "e3"];
 
 const TZ = "Asia/Bangkok";
 const ANY_DATE = "ANY";
-const ANY_DATE_LABEL = "Any date (Admin will assign)";
 type Step = "details" | "eligibility" | "titles" | "review";
 const STEPS: Step[] = ["details", "eligibility", "titles", "review"];
 
 /** Every calendar day (Bangkok time) from tournament start to end, inclusive. */
-function tournamentDays(startIso: string, endIso: string) {
+function tournamentDays(startIso: string, endIso: string, lang: Lang) {
   const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d); // YYYY-MM-DD
   const days: { value: string; label: string }[] = [];
   const end = ymd(new Date(endIso));
@@ -44,7 +40,7 @@ function tournamentDays(startIso: string, endIso: string) {
     const value = ymd(cursor);
     days.push({
       value,
-      label: cursor.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: TZ }),
+      label: cursor.toLocaleDateString(dateLocale(lang), { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: TZ }),
     });
     if (value >= end) break;
     cursor = new Date(cursor.getTime() + 86_400_000);
@@ -74,17 +70,21 @@ export default function RegisterWizard({
   player,
   initialHistory,
   photoUrl,
+  lang,
 }: {
   tournament: Tournament;
   division: DivisionWithCount;
   player: Player;
   initialHistory: HistoryRow[];
   photoUrl: string | null;
+  lang: Lang;
 }) {
+  const t = dict(lang);
+  const tx = t.register;
   const router = useRouter();
   const doubles = division.format === "DOUBLES";
   const full = division.active_count >= division.capacity;
-  const days = useMemo(() => tournamentDays(tournament.start_at, tournament.end_at), [tournament.start_at, tournament.end_at]);
+  const days = useMemo(() => tournamentDays(tournament.start_at, tournament.end_at, lang), [tournament.start_at, tournament.end_at, lang]);
 
   const [step, setStep] = useState<Step>("details");
   const idx = STEPS.indexOf(step);
@@ -109,22 +109,22 @@ export default function RegisterWizard({
   const savedSkills = (player.skill_profile as Record<string, string> | null) ?? {};
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   const dateLabel =
-    preferredDate === ANY_DATE ? ANY_DATE_LABEL : days.find((d) => d.value === preferredDate)?.label ?? "—";
+    preferredDate === ANY_DATE ? tx.anyDate : days.find((d) => d.value === preferredDate)?.label ?? "—";
 
   function nextFromDetails() {
-    if (!preferredDate) return setError("Please choose your preferred competition date.");
-    if (!ackQualifications || !ackRules) return setError("Please review and accept the qualifications and rules before continuing.");
+    if (!preferredDate) return setError(tx.errDate);
+    if (!ackQualifications || !ackRules) return setError(tx.errAck);
     go("eligibility");
   }
 
   function nextFromEligibility() {
-    if (doubles && !partner.name.trim()) return setError("Please enter your doubles partner's name.");
+    if (doubles && !partner.name.trim()) return setError(tx.errPartner);
     go("titles");
   }
 
   async function nextFromTitles() {
     if (answers.e3 === "yes" && titles.length === 0) {
-      return setError("You answered that you have won a championship. Please add it before continuing.");
+      return setError(tx.errE3);
     }
     // A title added here can make this category ineligible; check before the review.
     setBusy(true);
@@ -133,7 +133,7 @@ export default function RegisterWizard({
     const mine = ((data || []) as { division_id: string; result: string; reason: string }[]).find(
       (r) => r.division_id === division.division_id,
     );
-    if (mine?.result === "RED") return setError(mine.reason);
+    if (mine?.result === "RED") return setError(reasonText(lang, mine.reason));
     go("review");
   }
 
@@ -141,8 +141,8 @@ export default function RegisterWizard({
     const name = draft.name.trim();
     const category = draft.category.trim();
     const year = Number(draft.year);
-    if (!name || !category || !draft.year) return setError("Please enter tournament, category and year.");
-    if (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear()) return setError("Please enter a valid year.");
+    if (!name || !category || !draft.year) return setError(tx.errTitleFields);
+    if (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear()) return setError(tx.errYear);
     const { format, level } = parseCategory(category);
     setBusy(true);
     setError(null);
@@ -160,8 +160,8 @@ export default function RegisterWizard({
       .select("external_history_id,tournament_name,category_name,tournament_year,format,level,result")
       .single();
     setBusy(false);
-    if (error) return setError(`Could not save. ${error.message}`);
-    setTitles((t) => [data as HistoryRow, ...t]);
+    if (error) return setError(`${tx.errSave} ${error.message}`);
+    setTitles((list) => [data as HistoryRow, ...list]);
     setDraft({ name: "", category: "", year: "" });
     setAdding(false);
   }
@@ -170,13 +170,13 @@ export default function RegisterWizard({
     setBusy(true);
     const { error } = await createClient().from("external_tournament_history").delete().eq("external_history_id", id);
     setBusy(false);
-    if (error) return setError(`Could not remove. ${error.message}`);
-    setTitles((t) => t.filter((x) => x.external_history_id !== id));
+    if (error) return setError(`${tx.errRemove} ${error.message}`);
+    setTitles((list) => list.filter((x) => x.external_history_id !== id));
   }
 
   async function submit() {
     if (!consent.pdpa || !consent.photo_video || !consent.accuracy) {
-      return setError("Please accept the required consents and confirm your information.");
+      return setError(tx.errConsent);
     }
     setBusy(true);
     setError(null);
@@ -185,17 +185,22 @@ export default function RegisterWizard({
       p_partner: doubles ? partner : null,
       p_application: {
         preferred_competition_date: preferredDate,
-        preferred_competition_date_label: dateLabel,
+        // Admin reads this label, so keep it in English.
+        preferred_competition_date_label:
+          preferredDate === ANY_DATE
+            ? dict("en").register.anyDate
+            : tournamentDays(tournament.start_at, tournament.end_at, "en").find((d) => d.value === preferredDate)?.label ?? preferredDate,
         acknowledged_qualifications: ackQualifications,
         acknowledged_rules: ackRules,
       },
       p_eligibility_answers: answers,
       p_skill_assessment: savedSkills,
       p_consents: consent,
-      p_language: "EN",
+      p_language: lang === "th" ? "TH" : "EN",
     });
     if (error) {
-      setError(error.message.startsWith("Not eligible:") ? error.message.replace("Not eligible: ", "") : `Could not submit registration. ${error.message}`);
+      const msg = error.message.replace(/^Not eligible: /, "");
+      setError(msg !== error.message ? reasonText(lang, msg) : `${tx.errSubmit} ${reasonText(lang, error.message)}`);
       setBusy(false);
       return;
     }
@@ -209,13 +214,13 @@ export default function RegisterWizard({
   const Header = ({ eyebrow, title, sub }: { eyebrow: string; title: string; sub: string }) => (
     <>
       <div className="card wide" style={{ marginTop: 0 }}>
-        <div className="eyebrow">SELECTED CATEGORY</div>
+        <div className="eyebrow">{tx.selectedCategory}</div>
         <h2 style={{ margin: "6px 0" }}>{division.name}</h2>
         <p className="muted" style={{ margin: 0 }}>
-          {doubles ? "Doubles" : "Singles"} · Level {Number(division.level).toFixed(1)} · {money(division.fee)}
-          {doubles ? " / pair" : ""} · {tournament.name}
+          {doubles ? t.common.doubles : t.common.singles} · {t.common.level} {Number(division.level).toFixed(1)} · {money(division.fee)}
+          {doubles ? t.common.perPair : ""} · {tournament.name}
         </p>
-        {full && <div className="notice yellow">This category is full. Your application will join the waiting list.</div>}
+        {full && <div className="notice yellow">{tx.fullNotice}</div>}
       </div>
       <div style={{ marginTop: 20 }}>
         <div className="eyebrow">{eyebrow}</div>
@@ -230,21 +235,21 @@ export default function RegisterWizard({
     </>
   );
 
-  const Actions = ({ onNext, label = "Continue", back }: { onNext: () => void; label?: string; back?: Step }) => (
+  const Actions = ({ onNext, label = t.common.continue, back }: { onNext: () => void; label?: string; back?: Step }) => (
     <>
       {error && <div className="notice red">{error}</div>}
       <div className="actions">
         {back ? (
           <button className="btn secondary" type="button" onClick={() => go(back)} disabled={busy}>
-            Back
+            {t.common.back}
           </button>
         ) : (
           <Link className="btn secondary" href={`/tournaments/${tournament.tournament_id}`}>
-            Back
+            {t.common.back}
           </Link>
         )}
         <button className="btn" type="button" onClick={onNext} disabled={busy}>
-          {busy ? "Please wait…" : label}
+          {busy ? t.common.pleaseWait : label}
         </button>
       </div>
     </>
@@ -261,7 +266,7 @@ export default function RegisterWizard({
       <div>
         <b>{str(player.name)}</b>
         <div className="muted">
-          {[str(player.email), str(player.phone), experienceLabel(player.tennis_experience_years as number | null)]
+          {[str(player.email), str(player.phone), opt(lang, experienceLabel(player.tennis_experience_years as number | null))]
             .filter(Boolean)
             .join(" · ")}
         </div>
@@ -273,44 +278,43 @@ export default function RegisterWizard({
   if (step === "details")
     return (
       <>
-        <Header eyebrow="REGISTRATION · STEP 1 OF 4" title="Registration Details" sub="Your Backspin Profile details will be used for this tournament registration." />
+        <Header eyebrow={tx.step(1, 4)} title={tx.detailsTitle} sub={tx.detailsDesc} />
         <div className="card wide">
           <ProfileCard />
           <div className="notice">
-            If you need to change reusable profile information, go to <Link href="/profile">My Profile</Link>. The tournament application
-            stores a snapshot at submission.
+            {tx.profileNotice1} <Link href="/profile">{t.shell.profile}</Link>. {tx.profileNotice2}
           </div>
-          <h2>Preferred Competition Date</h2>
+          <h2>{tx.preferredDate}</h2>
           <label className="field">
-            <span>Date *</span>
+            <span>{tx.date}</span>
             <select value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)}>
-              <option value="">Select a date</option>
+              <option value="">{tx.selectDate}</option>
               {days.map((d) => (
                 <option key={d.value} value={d.value}>
                   {d.label}
                 </option>
               ))}
-              <option value={ANY_DATE}>{ANY_DATE_LABEL}</option>
+              <option value={ANY_DATE}>{tx.anyDate}</option>
             </select>
           </label>
-          <p className="small muted">Preference is not guaranteed.</p>
+          <p className="small muted">{tx.notGuaranteed}</p>
         </div>
         <div className="card wide">
-          <div className="eyebrow">REGISTRATION · REQUIREMENTS</div>
-          <h2 style={{ marginTop: 6 }}>Applicant Qualifications *</h2>
-          <Qualifications />
+          <div className="eyebrow">{tx.requirementsEyebrow}</div>
+          <h2 style={{ marginTop: 6 }}>{tx.qualifications}</h2>
+          <Qualifications lang={lang} />
           <label className="choice">
             <input type="checkbox" checked={ackQualifications} onChange={(e) => setAckQualifications(e.target.checked)} />
-            I have read and understood the applicant qualifications.
+            {tx.ackQualifications}
           </label>
         </div>
         <div className="card wide">
-          <div className="eyebrow">REGISTRATION · RULES</div>
-          <h2 style={{ marginTop: 6 }}>Rules &amp; Regulations *</h2>
-          <RuleAndRegulations />
+          <div className="eyebrow">{tx.rulesEyebrow}</div>
+          <h2 style={{ marginTop: 6 }}>{tx.rules}</h2>
+          <RuleAndRegulations lang={lang} />
           <label className="choice">
             <input type="checkbox" checked={ackRules} onChange={(e) => setAckRules(e.target.checked)} />
-            I have read and understood the tournament rules.
+            {tx.ackRules}
           </label>
           <Actions onNext={nextFromDetails} />
         </div>
@@ -321,44 +325,44 @@ export default function RegisterWizard({
   if (step === "eligibility")
     return (
       <>
-        <Header eyebrow="REGISTRATION · STEP 2 OF 4" title="Eligibility" sub="Answer all eligibility questions. Admin validates the application." />
+        <Header eyebrow={tx.step(2, 4)} title={tx.eligibilityTitle} sub={tx.eligibilityDesc} />
         {doubles && (
           <div className="card wide">
-            <h2 style={{ marginTop: 0 }}>Doubles Partner</h2>
-            <div className="notice">A partner change may be flagged YELLOW for Admin validation.</div>
+            <h2 style={{ marginTop: 0 }}>{tx.partnerTitle}</h2>
+            <div className="notice">{tx.partnerNotice}</div>
             <div className="grid" style={{ marginTop: 14 }}>
               <label className="field">
-                <span>Partner name *</span>
+                <span>{tx.partnerName}</span>
                 <input value={partner.name} onChange={(e) => setPartner({ ...partner, name: e.target.value })} />
               </label>
               <label className="field">
-                <span>Partner phone</span>
+                <span>{tx.partnerPhone}</span>
                 <input type="tel" value={partner.phone} onChange={(e) => setPartner({ ...partner, phone: e.target.value })} />
               </label>
               <label className="field">
-                <span>Partner email</span>
+                <span>{tx.partnerEmail}</span>
                 <input type="email" value={partner.email} onChange={(e) => setPartner({ ...partner, email: e.target.value })} />
               </label>
             </div>
           </div>
         )}
         <div className="card wide">
-          {QUESTIONS.map((q, i) => (
-            <div className="question" key={q.key}>
+          {QUESTION_KEYS.map((key, i) => (
+            <div className="question" key={key}>
               <b>
-                {i + 1}. {q.text}
+                {i + 1}. {tx.questions[i]}
               </b>
               <div className="opts">
                 {["no", "yes"].map((v) => (
                   <label key={v}>
-                    <input type="radio" name={q.key} checked={answers[q.key] === v} onChange={() => setAnswers({ ...answers, [q.key]: v })} />{" "}
-                    {v === "yes" ? "Yes" : "No"}
+                    <input type="radio" name={key} checked={answers[key] === v} onChange={() => setAnswers({ ...answers, [key]: v })} />{" "}
+                    {v === "yes" ? t.common.yes : t.common.no}
                   </label>
                 ))}
               </div>
             </div>
           ))}
-          <div className="notice yellow">RED blocks registration. YELLOW allows registration but requires Admin validation.</div>
+          <div className="notice yellow">{tx.redYellow}</div>
           <Actions onNext={nextFromEligibility} back="details" />
         </div>
       </>
@@ -369,12 +373,12 @@ export default function RegisterWizard({
     return (
       <>
         <Header
-          eyebrow="REGISTRATION · STEP 3 OF 4"
-          title="Championship History"
-          sub="Add tournaments you have won. Titles are saved to your profile and used for the eligibility check."
+          eyebrow={tx.step(3, 4)}
+          title={tx.titlesTitle}
+          sub={tx.titlesDesc}
         />
         <div className="card wide">
-          <div className="notice">Backspin titles are recorded by Admin. Add titles from other tournaments here.</div>
+          <div className="notice">{tx.titlesNotice}</div>
           {titles.length > 0 && (
             <div className="title-list">
               {titles.map((h) => (
@@ -382,11 +386,11 @@ export default function RegisterWizard({
                   <div>
                     <b>{h.tournament_name}</b>
                     <div className="muted small">
-                      {h.category_name || `${h.format} ${h.level ?? ""}`} · {h.tournament_year ?? "—"}
+                      {h.category_name || `${opt(lang, h.format)} ${h.level ?? ""}`} · {h.tournament_year ?? "—"}
                     </div>
                   </div>
                   <button className="btn secondary" type="button" disabled={busy} onClick={() => removeTitle(h.external_history_id)}>
-                    Remove
+                    {tx.remove}
                   </button>
                 </div>
               ))}
@@ -394,41 +398,41 @@ export default function RegisterWizard({
           )}
           {titles.length === 0 && !adding && (
             <div className="empty-state">
-              <b>No championship titles added</b>
-              <p className="small muted">If you have never won a tournament, you can continue.</p>
+              <b>{tx.noTitles}</b>
+              <p className="small muted">{tx.noTitlesHint}</p>
             </div>
           )}
           {adding ? (
             <div className="add-box">
               <div className="grid">
                 <label className="field">
-                  <span>Tournament *</span>
-                  <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Bangkok Open" />
+                  <span>{tx.tTournament}</span>
+                  <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={tx.tTournamentPh} />
                 </label>
                 <label className="field">
-                  <span>Category *</span>
-                  <input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} placeholder="e.g. Men's Singles 3.5" />
+                  <span>{tx.tCategory}</span>
+                  <input value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} placeholder={tx.tCategoryPh} />
                 </label>
                 <label className="field">
-                  <span>Year *</span>
+                  <span>{tx.tYear}</span>
                   <input inputMode="numeric" maxLength={4} value={draft.year} onChange={(e) => setDraft({ ...draft, year: e.target.value.replace(/\D/g, "") })} placeholder="2025" />
                 </label>
               </div>
               <div className="inline-actions">
                 <button className="btn" type="button" onClick={addTitle} disabled={busy}>
-                  Save Title
+                  {tx.saveTitle}
                 </button>
                 <button className="btn secondary" type="button" onClick={() => setAdding(false)} disabled={busy}>
-                  Cancel
+                  {tx.cancel}
                 </button>
               </div>
             </div>
           ) : (
             <button className="btn secondary" type="button" onClick={() => setAdding(true)}>
-              + Add Championship
+              {tx.addTitle}
             </button>
           )}
-          <Actions onNext={nextFromTitles} back="eligibility" label="Review Application" />
+          <Actions onNext={nextFromTitles} back="eligibility" label={tx.reviewButton} />
         </div>
       </>
     );
@@ -446,46 +450,46 @@ export default function RegisterWizard({
 
   return (
     <>
-      <Header eyebrow="FINAL REVIEW" title="Review before submitting" sub="Submitted applications cannot be edited." />
+      <Header eyebrow={tx.reviewEyebrow} title={tx.reviewTitle} sub={tx.reviewDesc} />
       <div className="card wide">
-        <h2 style={{ marginTop: 0 }}>Player Profile</h2>
+        <h2 style={{ marginTop: 0 }}>{tx.playerProfile}</h2>
         <ProfileCard />
-        <div className="kv"><span>Name</span><span>{str(player.name)}{player.nickname ? ` (${str(player.nickname)})` : ""}</span></div>
-        <div className="kv"><span>Phone</span><span>{str(player.phone) || "—"}</span></div>
-        <div className="kv"><span>Email</span><span>{str(player.email) || "—"}</span></div>
-        <div className="kv"><span>Date of birth</span><span>{str(player.date_of_birth) || "—"}</span></div>
-        <div className="kv"><span>Gender</span><span>{str(player.gender) || "—"}</span></div>
-        <div className="kv"><span>Tennis experience</span><span>{experienceLabel(player.tennis_experience_years as number | null)}</span></div>
-        <div className="kv"><span>Regular court</span><span>{str(player.regular_tennis_court) || "—"}</span></div>
-        <div className="kv"><span>Emergency contact</span><span>{[str(player.emergency_contact_name), str(player.emergency_contact_phone)].filter(Boolean).join(" · ") || "—"}</span></div>
-        <div className="kv"><span>Skills</span><span>{SKILLS.map((s) => savedSkills[s.key] || s.default).join(" · ")}</span></div>
+        <div className="kv"><span>{tx.name}</span><span>{str(player.name)}{player.nickname ? ` (${str(player.nickname)})` : ""}</span></div>
+        <div className="kv"><span>{tx.phone}</span><span>{str(player.phone) || "—"}</span></div>
+        <div className="kv"><span>{tx.email}</span><span>{str(player.email) || "—"}</span></div>
+        <div className="kv"><span>{tx.dob}</span><span>{str(player.date_of_birth) || "—"}</span></div>
+        <div className="kv"><span>{tx.gender}</span><span>{player.gender ? opt(lang, str(player.gender)) : "—"}</span></div>
+        <div className="kv"><span>{tx.experience}</span><span>{opt(lang, experienceLabel(player.tennis_experience_years as number | null))}</span></div>
+        <div className="kv"><span>{tx.court}</span><span>{str(player.regular_tennis_court) || "—"}</span></div>
+        <div className="kv"><span>{tx.emergency}</span><span>{[str(player.emergency_contact_name), str(player.emergency_contact_phone)].filter(Boolean).join(" · ") || "—"}</span></div>
+        <div className="kv"><span>{tx.skills}</span><span>{SKILLS.map((s) => opt(lang, savedSkills[s.key] || s.default)).join(" · ")}</span></div>
         <p className="small muted">
-          Wrong details? Update <Link href="/profile">My Profile</Link> first; your answers here will need to be entered again.
+          {tx.wrongDetails1} <Link href="/profile">{t.shell.profile}</Link> {tx.wrongDetails2}
         </p>
       </div>
       <div className="card wide">
-        <h2 style={{ marginTop: 0 }}>Application</h2>
-        <div className="kv"><span>Category</span><span>{division.name}</span></div>
-        <div className="kv"><span>Fee</span><span>{money(division.fee)}{doubles ? " / pair" : ""}</span></div>
-        <div className="kv"><span>Preferred date</span><span>{dateLabel}</span></div>
-        {doubles && <div className="kv"><span>Partner</span><span>{partner.name}{partner.phone ? ` · ${partner.phone}` : ""}</span></div>}
+        <h2 style={{ marginTop: 0 }}>{tx.application}</h2>
+        <div className="kv"><span>{tx.category}</span><span>{division.name}</span></div>
+        <div className="kv"><span>{tx.fee}</span><span>{money(division.fee)}{doubles ? t.common.perPair : ""}</span></div>
+        <div className="kv"><span>{tx.preferredDate}</span><span>{dateLabel}</span></div>
+        {doubles && <div className="kv"><span>{tx.partner}</span><span>{partner.name}{partner.phone ? ` · ${partner.phone}` : ""}</span></div>}
         <div className="kv">
-          <span>Eligibility answers</span>
-          <span>{QUESTIONS.map((q, i) => `${i + 1}: ${answers[q.key] === "yes" ? "Yes" : "No"}`).join(" · ")}</span>
+          <span>{tx.answers}</span>
+          <span>{QUESTION_KEYS.map((key, i) => `${i + 1}: ${answers[key] === "yes" ? t.common.yes : t.common.no}`).join(" · ")}</span>
         </div>
         <div className="kv">
-          <span>Championship titles</span>
-          <span>{titles.length ? titles.map((h) => `${h.tournament_name} ${h.category_name ?? ""} ${h.tournament_year ?? ""}`.trim()).join(", ") : "None"}</span>
+          <span>{tx.titles}</span>
+          <span>{titles.length ? titles.map((h) => `${h.tournament_name} ${h.category_name ?? ""} ${h.tournament_year ?? ""}`.trim()).join(", ") : t.common.none}</span>
         </div>
-        <p className="small muted">Eligibility (RED / YELLOW) and capacity are checked when you submit.</p>
+        <p className="small muted">{tx.checkedOnSubmit}</p>
       </div>
       <div className="card wide">
-        <h2 style={{ marginTop: 0 }}>Final Consent &amp; Confirmation</h2>
-        {check("pdpa", "Personal Data Protection Notice *", "I consent to the Organizer collecting, using, and processing my personal data for tournament registration, eligibility verification, communication, event administration, and result announcements.")}
-        {check("photo_video", "Photo & Video Consent *", "I consent to the Organizer or its authorized representatives photographing, filming, and recording my image, video, and voice during the tournament and related activities, and using such content for public relations, marketing, social media, websites, printed materials, or other media of the Organizer without any compensation.")}
-        {check("marketing", "Marketing Consent (optional)", "I consent to the Organizer using my contact information to send news, activity updates, promotions, and marketing communications related to future tournaments or other activities.")}
-        {check("accuracy", "Registration Confirmation *", "I confirm that the information submitted is accurate and I understand the tournament rules, eligibility requirements, and organizer's final decision.")}
-        <Actions onNext={submit} back="titles" label="Submit Registration" />
+        <h2 style={{ marginTop: 0 }}>{tx.consentTitle}</h2>
+        {check("pdpa", tx.pdpaTitle, tx.pdpaBody)}
+        {check("photo_video", tx.photoTitle, tx.photoBody)}
+        {check("marketing", tx.marketingTitle, tx.marketingBody)}
+        {check("accuracy", tx.accuracyTitle, tx.accuracyBody)}
+        <Actions onNext={submit} back="titles" label={tx.submit} />
       </div>
     </>
   );

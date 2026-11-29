@@ -1,11 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import LangToggle from "@/components/LangToggle";
-import { getLang, shellText } from "@/lib/lang";
+import { getI18n } from "@/lib/lang";
 
 export default async function PlayerShell({ children }: { children: React.ReactNode }) {
-  const lang = await getLang();
-  const t = shellText(lang);
+  const { lang, t: d } = await getI18n();
+  const t = d.shell;
   return (
     <>
       <header className="player-bar">

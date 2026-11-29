@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import type { dict } from "@/lib/i18n";
 
-export default function LineLoginButton() {
+export default function LineLoginButton({ text }: { text: ReturnType<typeof dict>["login"] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,9 +29,13 @@ export default function LineLoginButton() {
   return (
     <>
       <button className="btn line" onClick={login} disabled={busy}>
-        {busy ? "Opening LINE…" : "Continue with LINE"}
+        {busy ? text.opening : text.button}
       </button>
-      {error && <div className="notice red">LINE Login could not start. {error}</div>}
+      {error && (
+        <div className="notice red">
+          {text.startError} {error}
+        </div>
+      )}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Division, Tournament } from "@/lib/admin/types";
+import { dateLocale, type Lang } from "@/lib/i18n";
 
 export type DivisionWithCount = Division & { active_count: number };
 
@@ -36,12 +37,14 @@ export function isRegistrationOpen(t: Tournament, now = new Date()) {
   return t.status === "Open" && now >= new Date(t.registration_open_at) && now <= new Date(t.registration_close_at);
 }
 
-export const fmtDate = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Bangkok" }) : "—";
-
-export const fmtDateTime = (iso: string | null | undefined) =>
+export const fmtDate = (iso: string | null | undefined, lang: Lang = "en") =>
   iso
-    ? new Date(iso).toLocaleString("en-GB", {
+    ? new Date(iso).toLocaleDateString(dateLocale(lang), { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Bangkok" })
+    : "—";
+
+export const fmtDateTime = (iso: string | null | undefined, lang: Lang = "en") =>
+  iso
+    ? new Date(iso).toLocaleString(dateLocale(lang), {
         day: "2-digit",
         month: "short",
         year: "numeric",
@@ -64,15 +67,6 @@ export const DEFAULT_RULES = [
   "• Matches will be officiated by officials certified by the Lawn Tennis Association of Thailand (LTAT).",
   "• All decisions made by the Tournament Organizer and Match Officials are final.",
 ].join("\n");
-
-export const STATUS_LABEL: Record<string, string> = {
-  SUBMITTED: "Submitted",
-  PAYMENT_REQUIRED: "Payment Required",
-  PAYMENT_SUBMITTED: "Payment Under Review",
-  WAITING_LIST: "Waiting List",
-  CONFIRMED: "Confirmed",
-  REJECTED: "Rejected",
-};
 
 export const statusColor = (s: string) =>
   s === "CONFIRMED" ? "green" : s === "REJECTED" ? "red" : s === "WAITING_LIST" || s === "PAYMENT_REQUIRED" ? "yellow" : "blue";

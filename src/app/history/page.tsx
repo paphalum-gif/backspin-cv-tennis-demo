@@ -2,7 +2,9 @@ import Link from "next/link";
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
 import { MY_REGISTRATION_SELECT, type MyRegistration } from "@/lib/my-registrations";
-import { STATUS_LABEL, fmtDate, statusColor } from "@/lib/tournaments";
+import { fmtDate, statusColor } from "@/lib/tournaments";
+import { getI18n } from "@/lib/lang";
+import { opt } from "@/lib/i18n";
 
 type External = {
   external_history_id: string;
@@ -24,53 +26,55 @@ export default async function HistoryPage() {
   if (ext.error) throw ext.error;
   const backspin = (regs.data || []) as unknown as MyRegistration[];
   const external = (ext.data || []) as External[];
+  const { lang, t } = await getI18n();
+  const tx = t.history;
 
   return (
     <PlayerShell>
-      <div className="eyebrow">TOURNAMENT HISTORY</div>
-      <h1>My Tournament History</h1>
-      <p className="muted">Backspin applications and external tournament results.</p>
+      <div className="eyebrow">{tx.eyebrow}</div>
+      <h1>{tx.title}</h1>
+      <p className="muted">{tx.desc}</p>
 
       <div className="card wide">
-        <h2 style={{ marginTop: 0 }}>Backspin Tournaments</h2>
+        <h2 style={{ marginTop: 0 }}>{tx.backspin}</h2>
         {backspin.length ? (
           <table className="table-simple">
-            <thead><tr><th>Tournament</th><th>Category</th><th>Date</th><th>Status</th></tr></thead>
+            <thead><tr><th>{tx.colTournament}</th><th>{tx.colCategory}</th><th>{tx.colDate}</th><th>{tx.colStatus}</th></tr></thead>
             <tbody>
               {backspin.map((r) => (
                 <tr key={r.registration_id}>
                   <td><Link href={`/applications/${r.registration_id}`}>{r.tournaments?.name}</Link></td>
                   <td>{r.divisions?.name}</td>
-                  <td>{fmtDate(r.tournaments?.start_at)}</td>
-                  <td><span className={`badge ${statusColor(r.registration_status)}`}>{STATUS_LABEL[r.registration_status] ?? r.registration_status}</span></td>
+                  <td>{fmtDate(r.tournaments?.start_at, lang)}</td>
+                  <td><span className={`badge ${statusColor(r.registration_status)}`}>{t.status[r.registration_status] ?? r.registration_status}</span></td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
-          <p className="muted">No Backspin tournaments yet.</p>
+          <p className="muted">{tx.noBackspin}</p>
         )}
       </div>
 
       <div className="card wide">
-        <h2 style={{ marginTop: 0 }}>External Tournaments</h2>
+        <h2 style={{ marginTop: 0 }}>{tx.external}</h2>
         {external.length ? (
           <table className="table-simple">
-            <thead><tr><th>Tournament</th><th>Year</th><th>Format</th><th>Level</th><th>Result</th></tr></thead>
+            <thead><tr><th>{tx.colTournament}</th><th>{tx.colYear}</th><th>{tx.colFormat}</th><th>{tx.colLevel}</th><th>{tx.colResult}</th></tr></thead>
             <tbody>
               {external.map((h) => (
                 <tr key={h.external_history_id}>
-                  <td>{h.tournament_name}{h.partner_name ? <div className="small muted">with {h.partner_name}</div> : null}</td>
+                  <td>{h.tournament_name}{h.partner_name ? <div className="small muted">{tx.with(h.partner_name)}</div> : null}</td>
                   <td>{h.tournament_year ?? "—"}</td>
-                  <td>{h.format}</td>
+                  <td>{opt(lang, h.format)}</td>
                   <td>{h.level ?? "—"}</td>
-                  <td>{h.result ?? "—"}</td>
+                  <td>{h.result ? opt(lang, h.result) : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
-          <p className="muted">No external tournament history. You can add it when registering for a tournament.</p>
+          <p className="muted">{tx.noExternal}</p>
         )}
       </div>
     </PlayerShell>

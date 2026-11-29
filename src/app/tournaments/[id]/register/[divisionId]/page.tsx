@@ -4,6 +4,7 @@ import { requirePlayer } from "@/lib/current-player";
 import { isProfileComplete } from "@/lib/players";
 import { getTournament, isRegistrationOpen, myEligibility } from "@/lib/tournaments";
 import RegisterWizard, { type HistoryRow } from "./RegisterWizard";
+import { getLang } from "@/lib/lang";
 
 export default async function RegisterPage({ params }: { params: Promise<{ id: string; divisionId: string }> }) {
   const { id, divisionId } = await params;
@@ -44,6 +45,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
         player={player}
         initialHistory={(history || []) as HistoryRow[]}
         photoUrl={photoUrl}
+        lang={await getLang()}
       />
     </PlayerShell>
   );
