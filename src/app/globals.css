@@ -118,3 +118,5 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .player-bar nav form { display: contents; }
 .player-bar nav button { border: 0; background: transparent; font: inherit; color: #566276; font-weight: 700; font-size: 14px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .player-bar nav button:hover { background: #eef3fb; color: var(--blue); }
+.logo-img { display: block; margin: 0 auto 14px; border-radius: 18px; }
+.logo-mark { display: block; border-radius: 9px; flex: none; }

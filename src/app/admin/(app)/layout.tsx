@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin/server";
 import AdminNav from "./AdminNav";
+import { LogoMark } from "@/components/Logo";
 
 export default async function AdminAppLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
@@ -8,7 +9,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
     <>
       <aside className="admin-side">
         <div className="admin-brand">
-          <div className="logo">B</div>
+          <LogoMark size={36} />
           <span>BACKSPIN</span>
         </div>
         <Suspense>

@@ -1,11 +1,11 @@
 import LineLoginButton from "./LineLoginButton";
+import { Logo } from "@/components/Logo";
 
 export default function LoginPage() {
   return (
     <main className="wrap">
       <section className="card narrow center">
-        <div className="logo">B</div>
-        <div className="eyebrow">BACKSPIN</div>
+        <Logo />
         <h1>Sign in with LINE</h1>
         <p className="muted">Use your LINE account to access Backspin.</p>
         <LineLoginButton />
