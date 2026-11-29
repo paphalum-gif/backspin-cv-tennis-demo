@@ -264,3 +264,6 @@ revoke all on function public.submit_payment_slip(uuid, text, text) from public,
 grant execute on function public.division_availability(uuid) to authenticated;
 grant execute on function public.submit_registration(uuid, jsonb, jsonb, jsonb, jsonb, jsonb, text) to authenticated;
 grant execute on function public.submit_payment_slip(uuid, text, text) to authenticated;
+
+-- Make PostgREST pick up the new functions immediately.
+notify pgrst, 'reload schema';

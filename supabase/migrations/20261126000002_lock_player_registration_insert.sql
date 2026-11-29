@@ -16,3 +16,5 @@ drop policy if exists "consent_insert_own_or_admin" on registration_consents;
 create policy "consent_insert_admin" on registration_consents
   for insert to authenticated
   with check (public.is_admin());
+
+notify pgrst, 'reload schema';
