@@ -35,6 +35,13 @@ grant execute on function public.owns_registration_folder(text) to authenticated
 grant execute on function public.owns_player_folder(text) to authenticated;
 
 -- payment-slips -------------------------------------------------------------
+-- Older policies created in the dashboard compared registration_id with
+-- split_part(p.name, '/', 1)::uuid. Inside that subquery `name` resolved to
+-- players.name instead of storage.objects.name, so every upload and read failed
+-- with: invalid input syntax for type uuid: "<player name>". Replaced below.
+drop policy if exists "payment_slips_own_insert" on storage.objects;
+drop policy if exists "payment_slips_own_read" on storage.objects;
+
 drop policy if exists "bs slips insert own" on storage.objects;
 create policy "bs slips insert own" on storage.objects for insert to authenticated
   with check (bucket_id = 'payment-slips' and public.owns_registration_folder((storage.foldername(name))[1]));
