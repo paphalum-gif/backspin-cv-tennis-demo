@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RulesText from "@/components/RulesText";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Player } from "@/lib/players";
 import { money } from "@/lib/admin/types";
@@ -49,7 +50,7 @@ export default async function TournamentView({
         </div>
         {t.description_en && <p className="muted" style={{ whiteSpace: "pre-line" }}>{t.description_en}</p>}
         <h2>Rules</h2>
-        <div className="legal">{t.rules_en || DEFAULT_RULES}</div>
+        <RulesText text={t.rules_en || DEFAULT_RULES} />
         <div className="notice">Waiting-list applicants do not pay until a slot is released.</div>
       </div>
 

@@ -10,6 +10,7 @@ import { money } from "@/lib/admin/types";
 import { SKILLS, experienceLabel } from "@/lib/profile-options";
 import { DEFAULT_RULES, type DivisionWithCount } from "@/lib/tournaments";
 import Qualifications from "@/components/Qualifications";
+import RulesText from "@/components/RulesText";
 
 export type HistoryRow = {
   external_history_id: string;
@@ -296,8 +297,9 @@ export default function RegisterWizard({
           </label>
         </div>
         <div className="card wide">
-          <h2 style={{ marginTop: 0 }}>Rules &amp; Regulations *</h2>
-          <div className="legal">{tournament.rules_en || DEFAULT_RULES}</div>
+          <div className="eyebrow">REGISTRATION · RULES</div>
+          <h2 style={{ marginTop: 6 }}>Rules &amp; Regulations *</h2>
+          <RulesText text={tournament.rules_en || DEFAULT_RULES} />
           <label className="choice">
             <input type="checkbox" checked={ackRules} onChange={(e) => setAckRules(e.target.checked)} />
             I have read and understood the tournament rules.
