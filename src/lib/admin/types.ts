@@ -40,7 +40,11 @@ export type Registration = {
   admin_note: string | null;
   reject_reason: string | null;
   submitted_at: string;
-  application_snapshot: { partner?: { name?: string } } | null;
+  application_snapshot: {
+    partner?: { name?: string } | null;
+    preferred_competition_date?: string;
+    preferred_competition_date_label?: string;
+  } | null;
   external_history_snapshot: unknown;
   players: { name: string | null; email: string | null; phone: string | null } | null;
   divisions: { name: string; format: string; level: number; fee: number } | null;

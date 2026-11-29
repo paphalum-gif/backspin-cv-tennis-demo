@@ -27,6 +27,8 @@ const QUESTIONS = [
 ];
 
 const TZ = "Asia/Bangkok";
+const ANY_DATE = "ANY";
+const ANY_DATE_LABEL = "Any date (Admin will assign)";
 type Step = "details" | "eligibility" | "titles" | "review";
 const STEPS: Step[] = ["details", "eligibility", "titles", "review"];
 
@@ -104,7 +106,8 @@ export default function RegisterWizard({
 
   const savedSkills = (player.skill_profile as Record<string, string> | null) ?? {};
   const str = (v: unknown) => (typeof v === "string" ? v : "");
-  const dateLabel = days.find((d) => d.value === preferredDate)?.label ?? "—";
+  const dateLabel =
+    preferredDate === ANY_DATE ? ANY_DATE_LABEL : days.find((d) => d.value === preferredDate)?.label ?? "—";
 
   function nextFromDetails() {
     if (!preferredDate) return setError("Please choose your preferred competition date.");
@@ -277,6 +280,7 @@ export default function RegisterWizard({
                   {d.label}
                 </option>
               ))}
+              <option value={ANY_DATE}>{ANY_DATE_LABEL}</option>
             </select>
           </label>
           <p className="small muted">Preference is not guaranteed.</p>

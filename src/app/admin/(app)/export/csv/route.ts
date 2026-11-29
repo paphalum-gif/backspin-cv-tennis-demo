@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   if (!t) return NextResponse.json({ error: "Missing tournament" }, { status: 400 });
 
   const { registrations } = await loadTournamentData(supabase, t);
-  const header = ["registration_id", "player", "phone", "email", "category", "eligibility", "payment", "status", "submitted_at"];
+  const header = ["registration_id", "player", "phone", "email", "category", "preferred_date", "eligibility", "payment", "status", "submitted_at"];
   const lines = [header.join(",")].concat(
     registrations.map((a) =>
       [
@@ -25,6 +25,7 @@ export async function GET(request: Request) {
         a.players?.phone,
         a.players?.email,
         a.divisions?.name,
+        a.application_snapshot?.preferred_competition_date_label || a.application_snapshot?.preferred_competition_date,
         a.eligibility_result,
         a.payment_status,
         a.registration_status,
