@@ -28,7 +28,11 @@ export default async function ApplicationsPage() {
       <div className="stack">
         {apps.length ? (
           apps.map((a) => (
-            <Link key={a.registration_id} href={`/applications/${a.registration_id}`} className="card card-link">
+            <Link
+              key={a.registration_id}
+              href={a.registration_status === "PAYMENT_REQUIRED" ? `/applications/${a.registration_id}/pay` : `/applications/${a.registration_id}`}
+              className="card card-link"
+            >
               <div className="category-foot">
                 <div>
                   <h2 style={{ margin: "0 0 4px" }}>{a.divisions?.name ?? "Registration"}</h2>

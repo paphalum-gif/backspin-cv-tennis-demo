@@ -26,9 +26,14 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
 
   const { data: history } = await supabase
     .from("external_tournament_history")
-    .select("external_history_id,tournament_name,tournament_year,format,level,result,partner_name")
+    .select("external_history_id,tournament_name,category_name,tournament_year,format,level,result")
     .eq("player_id", player.player_id)
+    .eq("result", "Champion")
     .order("tournament_year", { ascending: false });
+
+  const photoUrl = player.profile_photo_path
+    ? (await supabase.storage.from("profile-photos").createSignedUrl(String(player.profile_photo_path), 3600)).data?.signedUrl ?? null
+    : null;
 
   return (
     <PlayerShell>
@@ -37,6 +42,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
         division={division}
         player={player}
         initialHistory={(history || []) as HistoryRow[]}
+        photoUrl={photoUrl}
       />
     </PlayerShell>
   );

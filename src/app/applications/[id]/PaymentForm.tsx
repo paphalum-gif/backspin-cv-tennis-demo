@@ -37,6 +37,7 @@ export default function PaymentForm({ registrationId }: { registrationId: string
       setBusy(false);
       return;
     }
+    router.replace(`/applications/${registrationId}?paid=1`);
     router.refresh();
   }
 

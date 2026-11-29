@@ -162,3 +162,25 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .player-actions .outline-btn { border-radius: 12px; }
 .player-actions .lang-toggle { padding: 3px; align-items: stretch; }
 .player-actions .lang-toggle button { display: inline-flex; align-items: center; padding: 0 12px; }
+.profile-card { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.profile-card .avatar {
+  width: 56px; height: 56px; border-radius: 999px; background: #eaf1ff; color: var(--blue);
+  display: grid; place-items: center; font-weight: 800; font-size: 18px; object-fit: cover; flex: none;
+}
+.title-list { display: grid; gap: 10px; margin: 14px 0; }
+.title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; }
+.title-row .btn { width: auto; margin: 0; padding: 8px 12px; }
+.empty-state { text-align: center; padding: 24px 12px; }
+.add-box { border: 1px dashed var(--border); border-radius: 12px; padding: 14px; margin: 14px 0; }
+.kv.total span { color: var(--ink); font-weight: 800; font-size: 16px; }
+.status-card { width: min(760px, 100%); margin: 8px auto 0; padding: 36px 32px; }
+.status-card h1 { font-size: 34px; margin: 18px 0 10px; }
+.status-card .steps { margin: 26px 0; gap: 18px; }
+.status-card .steps i { width: 34px; height: 34px; }
+.status-card .steps .done i { background: var(--blue); color: #fff; }
+.status-card .steps .current i { background: transparent; color: var(--blue); }
+.status-card .steps small { display: block; font-size: 14px; }
+.summary-box { background: #eef4ff; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; color: var(--muted); }
+.summary-box b { display: block; color: var(--blue); font-size: 17px; margin-bottom: 2px; }
+.status-card .actions { justify-content: flex-end; }
+.status-card .actions .btn { flex: 0 0 auto; width: auto; padding: 12px 22px; }
