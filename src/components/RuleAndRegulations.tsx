@@ -1,5 +1,5 @@
-/** Eligibility & Tournament Regulations shown on Register 1. */
-export default function RuleAndRegulationsions() {
+/** Tournament Format & Rules shown on Register 1. */
+export default function RuleAndRegulations() {
   return (
     <div className="legal legal-rich">
       <h3>Tournament Format &amp; Rules</h3>
