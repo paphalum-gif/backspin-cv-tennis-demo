@@ -3,7 +3,7 @@ import RulesText from "@/components/RulesText";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Player } from "@/lib/players";
 import { money } from "@/lib/admin/types";
-import { DEFAULT_RULES, fmtDate, fmtDateTime, isRegistrationOpen, type DivisionWithCount } from "@/lib/tournaments";
+import { DEFAULT_RULES, fmtDate, fmtDateTime, isRegistrationOpen, myEligibility, type DivisionWithCount } from "@/lib/tournaments";
 import type { Tournament } from "@/lib/admin/types";
 
 export default async function TournamentView({
@@ -31,6 +31,7 @@ export default async function TournamentView({
     .eq("main_player_id", player.player_id)
     .eq("tournament_id", id)
     .neq("registration_status", "REJECTED");
+  const eligibility = await myEligibility(supabase, id);
   const mineByDivision = new Map((mine || []).map((r) => [r.division_id as string, r.registration_id as string]));
 
 
@@ -69,6 +70,7 @@ export default async function TournamentView({
             const full = d.active_count >= d.capacity;
             const pct = d.capacity ? Math.min(100, (d.active_count / d.capacity) * 100) : 0;
             const existing = mineByDivision.get(d.division_id);
+            const blocked = eligibility.get(d.division_id)?.result === "RED" ? eligibility.get(d.division_id)!.reason : null;
             return (
               <div className="card category" key={d.division_id}>
                 <div className="category-head">
@@ -84,11 +86,15 @@ export default async function TournamentView({
                   </div>
                 </div>
                 <div className="category-foot">
-                  <span className={`badge ${!open || !d.is_open ? "red" : full ? "yellow" : "green"}`}>
-                    {!d.is_open ? "CLOSED" : !open ? (notYet ? "OPENS SOON" : "CLOSED") : full ? "FULL" : "OPEN"}
+                  <span className={`badge ${!open || !d.is_open || (blocked && !existing) ? "red" : full ? "yellow" : "green"}`}>
+                    {!d.is_open ? "CLOSED" : !open ? (notYet ? "OPENS SOON" : "CLOSED") : blocked && !existing ? "NOT ELIGIBLE" : full ? "FULL" : "OPEN"}
                   </span>
                   {existing ? (
                     <Link className="btn secondary" href={`/applications/${existing}`}>View Application</Link>
+                  ) : open && d.is_open && blocked ? (
+                    <button className="btn" type="button" disabled>
+                      Not eligible
+                    </button>
                   ) : open && d.is_open ? (
                     <Link className={`btn ${full ? "secondary" : ""}`} href={`/tournaments/${t.tournament_id}/register/${d.division_id}`}>
                       {full ? "Join Waiting List" : "Register"}
@@ -99,6 +105,7 @@ export default async function TournamentView({
                     </button>
                   )}
                 </div>
+                {blocked && !existing && open && d.is_open && <div className="notice red">{blocked}</div>}
               </div>
             );
           })

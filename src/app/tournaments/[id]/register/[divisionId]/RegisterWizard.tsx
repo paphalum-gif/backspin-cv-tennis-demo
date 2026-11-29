@@ -122,10 +122,18 @@ export default function RegisterWizard({
     go("titles");
   }
 
-  function nextFromTitles() {
+  async function nextFromTitles() {
     if (answers.e3 === "yes" && titles.length === 0) {
       return setError("You answered that you have won a championship. Please add it before continuing.");
     }
+    // A title added here can make this category ineligible; check before the review.
+    setBusy(true);
+    const { data } = await createClient().rpc("my_eligibility", { p_tournament_id: tournament.tournament_id });
+    setBusy(false);
+    const mine = ((data || []) as { division_id: string; result: string; reason: string }[]).find(
+      (r) => r.division_id === division.division_id,
+    );
+    if (mine?.result === "RED") return setError(mine.reason);
     go("review");
   }
 
@@ -187,7 +195,7 @@ export default function RegisterWizard({
       p_language: "EN",
     });
     if (error) {
-      setError(`Could not submit registration. ${error.message}`);
+      setError(error.message.startsWith("Not eligible:") ? error.message.replace("Not eligible: ", "") : `Could not submit registration. ${error.message}`);
       setBusy(false);
       return;
     }

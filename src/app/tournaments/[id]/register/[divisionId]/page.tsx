@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
 import { isProfileComplete } from "@/lib/players";
-import { getTournament, isRegistrationOpen } from "@/lib/tournaments";
+import { getTournament, isRegistrationOpen, myEligibility } from "@/lib/tournaments";
 import RegisterWizard, { type HistoryRow } from "./RegisterWizard";
 
 export default async function RegisterPage({ params }: { params: Promise<{ id: string; divisionId: string }> }) {
@@ -23,6 +23,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
     .neq("registration_status", "REJECTED")
     .maybeSingle();
   if (existing) redirect(`/applications/${existing.registration_id}`);
+  if ((await myEligibility(supabase, id)).get(divisionId)?.result === "RED") redirect(`/tournaments/${id}`);
 
   const { data: history } = await supabase
     .from("external_tournament_history")

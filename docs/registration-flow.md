@@ -19,10 +19,18 @@ Submit and payment run in Postgres (`supabase/migrations/20261126000001_registra
 - `submit_registration(...)` — checks profile, tournament window, category open, consents, duplicate application; locks the category row, evaluates eligibility (Backspin + external champion history, doubles partner change), decides `PAYMENT_REQUIRED` / `WAITING_LIST` / `REJECTED`, stores snapshots, consents, waiting-list entry and timeline.
 - `submit_payment_slip(registration_id, path, reference)` — only for the owner's `PAYMENT_REQUIRED` application; records the slip and moves it to `PAYMENT_SUBMITTED`.
 
+## Eligibility rules
+
+- Champion (Backspin or external) in the same discipline at the **same or higher** level: **RED**. The player cannot register; no application is stored.
+- Champion in the other discipline, or a doubles partner change: **YELLOW** (registration allowed, Admin validates).
+- Singles and Doubles are separate disciplines; Mixed Doubles counts as Doubles.
+- `my_eligibility(tournament_id)` returns the signed-in player's result per category. The tournament page shows "Not eligible" with the reason, the register page refuses to start, and the wizard re-checks after championship titles are added.
+
 ## Applying the migrations
 
 1. Run `20261126000001_registration_rpc.sql` in the Supabase SQL editor. It only adds functions, so the legacy site keeps working.
-2. After the Next.js app replaces the legacy site in production, run `20261126000002_lock_player_registration_insert.sql`. It removes players' direct insert access to `registrations`, `payment_submissions` and `registration_consents`, so status and eligibility can no longer be set from the browser.
+2. Run `20261129000001_same_level_champion_blocks.sql` (same-level champion block, `my_eligibility`). Also safe while the legacy site is live.
+3. After the Next.js app replaces the legacy site in production, run `20261126000002_lock_player_registration_insert.sql`. It removes players' direct insert access to `registrations`, `payment_submissions` and `registration_consents`, so status and eligibility can no longer be set from the browser.
 
 ## Storage
 

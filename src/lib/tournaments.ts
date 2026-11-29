@@ -76,3 +76,19 @@ export const STATUS_LABEL: Record<string, string> = {
 
 export const statusColor = (s: string) =>
   s === "CONFIRMED" ? "green" : s === "REJECTED" ? "red" : s === "WAITING_LIST" || s === "PAYMENT_REQUIRED" ? "yellow" : "blue";
+
+export type Eligibility = { result: "RED" | "YELLOW"; reason: string };
+
+/**
+ * Signed-in player's eligibility per category. Returns an empty map if the
+ * my_eligibility function is not deployed yet, so pages still render.
+ */
+export async function myEligibility(db: SupabaseClient, tournamentId: string) {
+  const { data, error } = await db.rpc("my_eligibility", { p_tournament_id: tournamentId });
+  const map = new Map<string, Eligibility>();
+  if (error) return map;
+  for (const row of (data || []) as { division_id: string; result: "RED" | "YELLOW"; reason: string }[]) {
+    map.set(row.division_id, { result: row.result, reason: row.reason });
+  }
+  return map;
+}

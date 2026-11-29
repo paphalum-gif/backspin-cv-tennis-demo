@@ -48,9 +48,9 @@ begin
     if h.fmt = v_discipline and h.lvl > v_level then
       v_red := 'Backspin Champion at a higher level in the same discipline.';
     elsif h.fmt = v_discipline and h.lvl = v_level then
-      v_yellow := v_yellow || 'Backspin Champion at the same level requires Admin validation.';
+      v_yellow := array_append(v_yellow, 'Backspin Champion at the same level requires Admin validation.'::text);
     elsif h.fmt is not null and h.fmt <> v_discipline then
-      v_yellow := v_yellow || 'Champion history in another discipline requires Admin validation.';
+      v_yellow := array_append(v_yellow, 'Champion history in another discipline requires Admin validation.'::text);
     end if;
   end loop;
 
@@ -62,9 +62,9 @@ begin
     if h.fmt = v_discipline and h.lvl > v_level then
       v_red := 'External Champion at a higher level in the same discipline.';
     elsif h.fmt = v_discipline and h.lvl = v_level then
-      v_yellow := v_yellow || 'External Champion at the same level requires Admin validation.';
+      v_yellow := array_append(v_yellow, 'External Champion at the same level requires Admin validation.'::text);
     elsif h.fmt is not null and h.fmt <> v_discipline then
-      v_yellow := v_yellow || 'Cross-discipline tournament history requires Admin validation.';
+      v_yellow := array_append(v_yellow, 'Cross-discipline tournament history requires Admin validation.'::text);
     end if;
   end loop;
 
@@ -76,7 +76,7 @@ begin
       and r.division_id = p_division_id
       and r.application_snapshot -> 'partner' ->> 'name' is not null;
     if v_prev_partners is not null and not (trim(p_partner_name) = any (v_prev_partners)) then
-      v_yellow := v_yellow || 'Doubles partner change requires Admin validation.';
+      v_yellow := array_append(v_yellow, 'Doubles partner change requires Admin validation.'::text);
     end if;
   end if;
 
