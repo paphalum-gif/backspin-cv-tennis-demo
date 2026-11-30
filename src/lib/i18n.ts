@@ -145,6 +145,7 @@ const en = {
     resultFromSelf: "Based on your own assessment and the evidence you attached. Admin will verify the evidence.",
     resultFromAdmin: "Set by Admin.",
     resultSubmit: "View Tournaments",
+    resultRankLabel: "Backspin suggested rank",
   },
   register: {
     selectedCategory: "SELECTED CATEGORY",
@@ -489,6 +490,7 @@ const th: Dict = {
     resultFromSelf: "ใช้ระดับที่คุณประเมินเองพร้อมหลักฐานที่แนบ ผู้จัดจะตรวจสอบหลักฐานอีกครั้ง",
     resultFromAdmin: "กำหนดโดยผู้จัด",
     resultSubmit: "ดูทัวร์นาเมนต์",
+    resultRankLabel: "ระดับที่แนะนำ",
   },
   register: {
     selectedCategory: "ประเภทที่เลือก",
