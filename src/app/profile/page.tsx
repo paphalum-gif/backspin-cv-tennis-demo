@@ -6,7 +6,10 @@ import { REQUIRED_PROFILE_FIELDS, type RequiredProfileField } from "@/lib/player
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ missing?: string }> }) {
   const { missing } = await searchParams;
-  const { user, player } = await requirePlayer();
+  const { user, player, supabase } = await requirePlayer();
+  const photoUrl = player.profile_photo_path
+    ? (await supabase.storage.from("profile-photos").createSignedUrl(String(player.profile_photo_path), 3600)).data?.signedUrl ?? null
+    : null;
   const { lang, t } = await getI18n();
   const tx = t.profile;
   const labels: Record<RequiredProfileField, string> = {
@@ -34,7 +37,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           </div>
         )}
         <div className="notice">{tx.lineConnected}</div>
-        <ProfileForm player={player} fallbackEmail={user.email ?? null} lang={lang} />
+        <ProfileForm player={player} fallbackEmail={user.email ?? null} photoUrl={photoUrl} lang={lang} />
       </section>
     </PlayerShell>
   );
