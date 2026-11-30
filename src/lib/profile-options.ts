@@ -1,3 +1,12 @@
+
+export const OCCUPATIONS = [
+  "นักเรียน นักศึกษา",
+  "พนักงานบริษัทเอกชน",
+  "ข้าราชการ/รัฐวิสาหกิจ",
+  "เจ้าของกิจการ",
+  "ฟรีแลนซ์",
+] as const;
+
 export const GENDERS = ["Female", "Male", "LGBTQIA+", "Prefer not to say"] as const;
 
 export const EXPERIENCE: { label: string; years: number }[] = [
