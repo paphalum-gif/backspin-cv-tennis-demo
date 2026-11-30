@@ -204,4 +204,59 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .page-loading .spinner { margin: 0; border-width: 3px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+.partner-suggestions {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(16,24,40,.12);
+  overflow: hidden;
+}
+.partner-suggestion {
+  display: flex;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.partner-suggestion:last-child { border-bottom: 0; }
+.partner-suggestion:hover { background: #f5f8ff; }
+.partner-suggestion span { display: grid; gap: 3px; }
+.partner-suggestion small { color: var(--muted); }
+.profile-photo-preview {
+  width: 132px;
+  height: 132px;
+  border-radius: 18px;
+  object-fit: cover;
+  display: block;
+  margin: 0 0 18px;
+  border: 1px solid var(--border);
+}
+.level-result-card { overflow: hidden; padding: 0 !important; }
+.level-result-photo-wrap { position: relative; height: min(56vw, 520px); background: #e9edf3; }
+.level-result-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.level-result-overlay {
+  position: absolute;
+  inset: auto 18px 18px auto;
+  background: rgba(10, 18, 35, .82);
+  color: #fff;
+  border-radius: 16px;
+  padding: 12px 18px;
+  text-align: center;
+  min-width: 130px;
+}
+.level-result-overlay .level-result { color: #fff; font-size: 54px; margin: 0; }
+.level-result-body { padding: 30px 32px 32px; }
+@media (max-width: 700px) {
+  .level-result-photo-wrap { height: 72vw; }
+  .level-result-body { padding: 22px 18px; }
+  .profile-photo-preview { width: 104px; height: 104px; }
+}
 .level-result { font-size: 64px; font-weight: 800; line-height: 1.1; color: var(--blue); margin: 8px 0; }
