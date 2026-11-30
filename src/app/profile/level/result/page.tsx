@@ -44,6 +44,10 @@ export default async function LevelResultPage() {
             </>
           )}
           <p className="muted">{how}</p>
+          <div className="level-result-disclaimer">
+            <p>{tx.resultDisclaimer1}</p>
+            <p>{tx.resultDisclaimer2}</p>
+          </div>
           <div className="actions">
           <Link className="btn secondary" href="/profile/level">
             <LinkPending />
