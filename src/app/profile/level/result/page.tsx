@@ -8,11 +8,14 @@ import { getI18n } from "@/lib/lang";
 
 /** Profile result: the level Backspin will use, and how it was decided. */
 export default async function LevelResultPage() {
-  const { player } = await requirePlayer();
+  const { player, supabase } = await requirePlayer();
   if (!hasSavedProfile(player)) redirect("/profile");
   if (player.level === null || player.level === undefined) redirect("/profile/level");
   const { t } = await getI18n();
   const tx = t.profile;
+  const photoUrl = player.profile_photo_path
+    ? (await supabase.storage.from("profile-photos").createSignedUrl(String(player.profile_photo_path), 3600)).data?.signedUrl ?? null
+    : null;
   const how =
     player.level_method === "SELF" ? tx.resultFromSelf : player.level_method === "ADMIN" ? tx.resultFromAdmin : tx.resultFromSkills;
 
@@ -21,10 +24,26 @@ export default async function LevelResultPage() {
       <div className="eyebrow">{tx.resultEyebrow}</div>
       <h1>{tx.resultTitle}</h1>
       <p className="muted">{tx.resultDesc}</p>
-      <section className="card wide center">
-        <div className="level-result">{Number(player.level).toFixed(1)}</div>
-        <p className="muted">{how}</p>
-        <div className="actions">
+      <section className="card wide center level-result-card">
+        {photoUrl && (
+          <div className="level-result-photo-wrap">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="level-result-photo" src={photoUrl} alt={tx.resultTitle} />
+            <div className="level-result-overlay">
+              <div className="small">{tx.resultRankLabel}</div>
+              <div className="level-result">{Number(player.level).toFixed(1)}</div>
+            </div>
+          </div>
+        )}
+        <div className="level-result-body">
+          {!photoUrl && (
+            <>
+              <div className="level-result">{Number(player.level).toFixed(1)}</div>
+              <div className="small muted">{tx.resultRankLabel}</div>
+            </>
+          )}
+          <p className="muted">{how}</p>
+          <div className="actions">
           <Link className="btn secondary" href="/profile/level">
             <LinkPending />
             {t.common.back}
@@ -33,6 +52,7 @@ export default async function LevelResultPage() {
             <LinkPending />
             {tx.resultSubmit}
           </Link>
+          </div>
         </div>
       </section>
     </PlayerShell>
