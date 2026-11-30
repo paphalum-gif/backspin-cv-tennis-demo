@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { ensurePlayer, hasSavedProfile, type Player } from "@/lib/players";
+import PlayerShell from "@/components/PlayerShell";
+import LinkPending from "@/components/LinkPending";
+import TournamentView from "@/components/TournamentView";
+import { fmtDate, getTournament, isRegistrationOpen, listOpenTournaments } from "@/lib/tournaments";
+import { getI18n } from "@/lib/lang";
+import { backspinComingSoonImage } from "@/lib/coming-soon-image";
+
+export default async function Home() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  // Do not bootstrap a Player from a stale/deleted Supabase auth session.
+  if (authError || !user) redirect("/login");
+  const { lang, t } = await getI18n();
+
+  let player: Player;
+  try {
+    player = await ensurePlayer(supabase, user);
+  } catch (e) {
+    const errorMessage =
+      e instanceof Error
+        ? e.message
+        : typeof e === "object" && e !== null && "message" in e
+          ? String((e as { message?: unknown }).message || "Unknown account error")
+          : String(e || "Unknown account error");
+    console.error("[home] Player account bootstrap failed", { errorMessage });
+    return (
+      <main className="wrap">
+        <section className="card narrow center">
+          <h1>{t.home.loadErrorTitle}</h1>
+          <div className="notice red">
+            {t.home.loadError}{" "}
+            {errorMessage}
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (!hasSavedProfile(player)) redirect("/profile");
+
+  const tournaments = await listOpenTournaments(supabase);
+
+  if (tournaments.length === 1) {
+    const data = await getTournament(supabase, tournaments[0].tournament_id);
+    if (data) {
+      return (
+        <PlayerShell>
+          <TournamentView supabase={supabase} player={player} tournament={data.tournament} divisions={data.divisions} />
+        </PlayerShell>
+      );
+    }
+  }
+
+  return (
+    <PlayerShell>
+      <div className="eyebrow">{t.home.eyebrow}</div>
+      <h1>{t.home.title}</h1>
+      {tournaments.length ? (
+        <div className="stack">
+          {tournaments.map((x) => (
+            <Link key={x.tournament_id} href={`/tournaments/${x.tournament_id}`} className="card card-link">
+              <LinkPending />
+              <h2 style={{ margin: "0 0 6px" }}>{x.name}</h2>
+              <p className="muted" style={{ margin: 0 }}>
+                {fmtDate(x.start_at, lang)}–{fmtDate(x.end_at, lang)} · {x.venue || "Backspin Tennis Club"}
+              </p>
+              <p className="small muted">
+                {isRegistrationOpen(x) ? t.home.regCloses(fmtDate(x.registration_close_at, lang)) : t.home.regNotOpen}
+              </p>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="card wide center no-tournament-card">
+          <img src={backspinComingSoonImage} alt={t.home.noneTitle} className="no-tournament-image" />
+          <h2>{t.home.noneTitle}</h2>
+          <p className="muted">{t.home.noneDesc}</p>
+        </div>
+      )}
+    </PlayerShell>
+  );
+}
