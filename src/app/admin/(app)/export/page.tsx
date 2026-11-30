@@ -23,7 +23,7 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
         <p className="muted">Export the selected tournament&apos;s registration records.</p>
         {tournament ? (
           <a className="btn" href={`/admin/export/csv?t=${tournament.tournament_id}`}>
-            Export CSV
+            Export Excel
           </a>
         ) : (
           <p className="muted">No tournament to export.</p>
