@@ -404,7 +404,7 @@ export default function RegisterWizard({
                 <input value={partner.level ? `${tx.levelShort} ${partner.level}` : ""} readOnly placeholder={tx.partnerLevelSelect} />
               </label>
             </div>
-            {partner.player_id && <div className="notice">{tx.partnerSelected}</div>
+            {partner.player_id && <div className="notice">{tx.partnerSelected}</div>}
           </div>
         )}
         <div className="card wide">
