@@ -52,7 +52,7 @@ export default function LevelForm({
     try {
       const db = createClient();
       const self = level === UNKNOWN ? null : Number(level);
-      const withEvidence = evidence === "upload";
+      const withEvidence = !isUnknown && evidence === "upload";
       const update: Record<string, unknown> = {
         self_level: self,
         self_level_answered_at: new Date().toISOString(),
