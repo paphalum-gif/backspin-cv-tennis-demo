@@ -44,7 +44,8 @@ export default function LevelForm({
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!level) return setError(tx.errLevel);
-    if (evidence === "upload" && !file && !hasEvidence) return setError(tx.errEvidence);
+    const isUnknown = level === UNKNOWN;
+    if (!isUnknown && evidence === "upload" && !file && !hasEvidence) return setError(tx.errEvidence);
     if (file && (!file.type.startsWith("image/") || file.size > MAX_BYTES)) return setError(tx.errPhoto);
     setBusy(true);
     setError(null);
@@ -57,8 +58,8 @@ export default function LevelForm({
         self_level_answered_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
-      if (evidence === "none") update.level_evidence_path = null;
-      if (evidence === "upload" && file) {
+      if (isUnknown || evidence === "none") update.level_evidence_path = null;
+      if (!isUnknown && evidence === "upload" && file) {
         const path = `${playerId}/level-evidence-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
         const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
         if (up.error) throw up.error;
@@ -99,27 +100,31 @@ export default function LevelForm({
         </select>
       </label>
 
-      <div className="question" style={{ marginTop: 18 }}>
-        <b>{tx.evidenceQuestion}</b>
-        <div className="opts">
-          <label>
-            <input type="radio" name="evidence" checked={evidence === "none"} onChange={() => setEvidence("none")} /> {tx.evidenceNone}
-          </label>
-          <label>
-            <input type="radio" name="evidence" checked={evidence === "upload"} onChange={() => setEvidence("upload")} />{" "}
-            {tx.evidenceUpload}
-          </label>
-        </div>
-      </div>
+      {level !== UNKNOWN && (
+        <>
+          <div className="question" style={{ marginTop: 18 }}>
+            <b>{tx.evidenceQuestion}</b>
+            <div className="opts">
+              <label>
+                <input type="radio" name="evidence" checked={evidence === "none"} onChange={() => setEvidence("none")} /> {tx.evidenceNone}
+              </label>
+              <label>
+                <input type="radio" name="evidence" checked={evidence === "upload"} onChange={() => setEvidence("upload")} />{" "}
+                {tx.evidenceUpload}
+              </label>
+            </div>
+          </div>
 
-      {evidence === "upload" && (
-        <label className="field" style={{ marginTop: 12 }}>
-          <span>
-            <RequiredLabel text={hasEvidence ? tx.evidenceFile.replace(/\s*\*$/, "") : tx.evidenceFile} />
-          </span>
-          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          {hasEvidence && <small className="muted">{tx.evidenceOnFile}</small>}
-        </label>
+          {evidence === "upload" && (
+            <label className="field" style={{ marginTop: 12 }}>
+              <span>
+                <RequiredLabel text={hasEvidence ? tx.evidenceFile.replace(/\s*\*$/, "") : tx.evidenceFile} />
+              </span>
+              <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              {hasEvidence && <small className="muted">{tx.evidenceOnFile}</small>}
+            </label>
+          )}
+        </>
       )}
 
       {error && <div className="notice red">{error}</div>}
