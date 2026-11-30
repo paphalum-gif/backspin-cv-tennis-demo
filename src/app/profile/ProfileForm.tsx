@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useForm, type RegisterOptions } from "react-hook-form";
 import { createClient } from "@/lib/supabase/client";
 import type { Player } from "@/lib/players";
-import { EXPERIENCE, GENDERS, experienceLabel, experienceYears } from "@/lib/profile-options";
+import { EXPERIENCE, GENDERS, OCCUPATIONS, experienceLabel, experienceYears } from "@/lib/profile-options";
 import { dict, opt, type Lang } from "@/lib/i18n";
 
 const s = (v: unknown) => (typeof v === "string" ? v : "");
@@ -196,7 +196,17 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
           </select>
         </Field>
         <Field label={tx.occupation}>
-          <input {...register("occupation")} />
+          <select {...register("occupation")}>
+            <option value="">{lang === "th" ? "เลือกอาชีพ" : "Select occupation"}</option>
+            {OCCUPATIONS.map((occupation) => (
+              <option key={occupation} value={occupation}>
+                {opt(lang, occupation)}
+              </option>
+            ))}
+            {s(player.occupation) && !OCCUPATIONS.includes(s(player.occupation) as (typeof OCCUPATIONS)[number]) && (
+              <option value={s(player.occupation)}>{s(player.occupation)}</option>
+            )}
+          </select>
         </Field>
         <Field label={tx.lineId} error={errors.line_id?.message}>
           <input
@@ -212,8 +222,8 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
         <Field label={tx.instagram}>
           <input {...register("instagram_id")} autoCapitalize="none" />
         </Field>
-        <Field label={tx.court}>
-          <input {...register("regular_tennis_court")} />
+        <Field label={tx.court} error={errors.regular_tennis_court?.message} hint={tx.courtHint}>
+          <input {...register("regular_tennis_court", required())} />
         </Field>
         <Field label={tx.experience}>
           <select {...register("experience")}>
@@ -224,8 +234,8 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
             ))}
           </select>
         </Field>
-        <Field label={tx.medical}>
-          <input {...register("medical_condition")} />
+        <Field label={tx.medical} error={errors.medical_condition?.message} hint={tx.medicalHint}>
+          <input {...register("medical_condition", required())} />
         </Field>
         <Field label={tx.emergencyName} error={errors.emergency_contact_name?.message}>
           <input {...register("emergency_contact_name", required())} />
@@ -254,11 +264,12 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className={`field${error ? " invalid" : ""}`}>
       <span><RequiredLabel text={label} /></span>
       {children}
+      {hint && <small className="field-hint">{hint}</small>}
       {error && <small className="field-error">{error}</small>}
     </label>
   );
