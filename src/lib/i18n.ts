@@ -178,7 +178,11 @@ const en = {
     partnerLevel: "Partner level *",
     partnerLevelSelect: "Select a level",
     partnerLevelUnknown: "Not sure",
+    partnerSearchPlaceholder: "Search by partner name or phone",
+    partnerSearching: "Searching…",
+    partnerSelected: "Partner account selected. Name, phone and level are taken from the Backspin account.",
     levelShort: "Level",
+    errPartnerPhone: "Please select a partner account with a phone number.",
     errPartnerLevel: "Please select your partner's level.",
     errPartner: "Please enter your doubles partner's name.",
     questions: [
@@ -523,7 +527,11 @@ const th: Dict = {
     partnerLevel: "ระดับฝีมือของคู่ *",
     partnerLevelSelect: "เลือกระดับ",
     partnerLevelUnknown: "ไม่ทราบ",
+    partnerSearchPlaceholder: "ค้นหาด้วยชื่อหรือเบอร์โทรของคู่",
+    partnerSearching: "กำลังค้นหา…",
+    partnerSelected: "เลือกบัญชีคู่แข่งขันแล้ว ระบบใช้ชื่อ เบอร์โทร และระดับจากบัญชี Backspin",
     levelShort: "ระดับ",
+    errPartnerPhone: "กรุณาเลือกบัญชีคู่ที่มีเบอร์โทรศัพท์",
     errPartnerLevel: "กรุณาเลือกระดับฝีมือของคู่",
     errPartner: "กรุณากรอกชื่อคู่แข่งขัน",
     questions: [
