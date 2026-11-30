@@ -14,6 +14,8 @@ export default function LineLoginButton({ lang }: { lang: Lang }) {
     setBusy(true);
     setError(null);
     const supabase = createClient();
+    // Clear any stale/deleted Player session before starting a fresh LINE OAuth flow.
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "custom:line",
       options: {
