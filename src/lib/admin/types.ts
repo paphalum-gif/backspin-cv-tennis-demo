@@ -40,8 +40,12 @@ export type Registration = {
   admin_note: string | null;
   reject_reason: string | null;
   submitted_at: string;
+  confirmed_at?: string | null;
+  profile_snapshot?: Record<string, unknown>;
+  eligibility_answers?: Record<string, unknown>;
+  skill_assessment?: Record<string, unknown>;
   application_snapshot: {
-    partner?: { name?: string; phone?: string | null; email?: string | null; level?: number | null } | null;
+    partner?: { player_id?: string; name?: string; phone?: string | null; email?: string | null; level?: number | null } | null;
     preferred_competition_date?: string;
     preferred_competition_date_label?: string;
   } | null;
