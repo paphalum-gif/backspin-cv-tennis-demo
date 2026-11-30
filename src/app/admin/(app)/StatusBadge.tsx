@@ -1,5 +1,6 @@
 export function EligibilityBadge({ value }: { value: string | null }) {
-  const v = value || "YELLOW";
+  if (!value) return <span className="muted">—</span>;
+  const v = value;
   return <span className={`badge ${v === "RED" ? "red" : v === "GREEN" ? "green" : "yellow"}`}>{v}</span>;
 }
 

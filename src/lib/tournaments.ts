@@ -71,7 +71,7 @@ export const DEFAULT_RULES = [
 export const statusColor = (s: string) =>
   s === "CONFIRMED" ? "green" : s === "REJECTED" ? "red" : s === "WAITING_LIST" || s === "PAYMENT_REQUIRED" ? "yellow" : "blue";
 
-export type Eligibility = { result: "RED" | "YELLOW"; reason: string };
+export type Eligibility = { result: "RED" | "YELLOW" | null; reason: string | null };
 
 /**
  * Signed-in player's eligibility per category. Returns an empty map if the

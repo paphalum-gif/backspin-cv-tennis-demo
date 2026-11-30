@@ -129,9 +129,23 @@ export function hasSavedProfile(p: Player) {
   return Boolean(p.phone && p.date_of_birth && p.gender);
 }
 
-/** Every field required for registration (some were added after launch). Checked when registering. */
+/** Required for registration (some were added after launch), keyed by column. */
+export const REQUIRED_PROFILE_FIELDS = [
+  "phone",
+  "date_of_birth",
+  "gender",
+  "line_id",
+  "emergency_contact_name",
+  "emergency_contact_phone",
+] as const;
+export type RequiredProfileField = (typeof REQUIRED_PROFILE_FIELDS)[number];
+
+/** Required fields that are still empty. */
+export function missingProfileFields(p: Player): RequiredProfileField[] {
+  return REQUIRED_PROFILE_FIELDS.filter((f) => String(p[f] ?? "").trim() === "");
+}
+
+/** Every field required for registration is filled. Checked when registering. */
 export function isProfileComplete(p: Player) {
-  return Boolean(
-    p.phone && p.date_of_birth && p.gender && p.line_id && p.emergency_contact_name && p.emergency_contact_phone,
-  );
+  return missingProfileFields(p).length === 0;
 }

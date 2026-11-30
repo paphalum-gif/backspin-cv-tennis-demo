@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import PlayerShell from "@/components/PlayerShell";
 import { requirePlayer } from "@/lib/current-player";
-import { isProfileComplete } from "@/lib/players";
+import { missingProfileFields } from "@/lib/players";
 import { getTournament, isRegistrationOpen, myEligibility } from "@/lib/tournaments";
 import RegisterWizard, { type HistoryRow } from "./RegisterWizard";
 import { getLang } from "@/lib/lang";
@@ -9,7 +9,8 @@ import { getLang } from "@/lib/lang";
 export default async function RegisterPage({ params }: { params: Promise<{ id: string; divisionId: string }> }) {
   const { id, divisionId } = await params;
   const { supabase, player } = await requirePlayer();
-  if (!isProfileComplete(player)) redirect("/profile?complete=1");
+  const missing = missingProfileFields(player);
+  if (missing.length) redirect(`/profile?missing=${missing.join(",")}`);
 
   const data = await getTournament(supabase, id);
   if (!data) notFound();

@@ -41,7 +41,7 @@ export type Registration = {
   reject_reason: string | null;
   submitted_at: string;
   application_snapshot: {
-    partner?: { name?: string } | null;
+    partner?: { name?: string; phone?: string | null; email?: string | null; level?: number | null } | null;
     preferred_competition_date?: string;
     preferred_competition_date_label?: string;
   } | null;

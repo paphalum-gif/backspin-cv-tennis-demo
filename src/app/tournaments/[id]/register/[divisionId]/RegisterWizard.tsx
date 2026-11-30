@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Player } from "@/lib/players";
 import type { Tournament } from "@/lib/admin/types";
 import { money } from "@/lib/admin/types";
-import { CHAMPION_CATEGORIES, SKILLS, experienceLabel, findChampionCategory } from "@/lib/profile-options";
+import { CHAMPION_CATEGORIES, SELF_LEVELS, SKILLS, experienceLabel, findChampionCategory } from "@/lib/profile-options";
 import { type DivisionWithCount } from "@/lib/tournaments";
 import Qualifications from "@/components/Qualifications";
 import RuleAndRegulations from "@/components/RuleAndRegulations";
@@ -91,7 +91,7 @@ export default function RegisterWizard({
   const [preferredDate, setPreferredDate] = useState(ANY_DATE);
   const [ackQualifications, setAckQualifications] = useState(false);
   const [ackRules, setAckRules] = useState(false);
-  const [partner, setPartner] = useState({ name: "", phone: "", email: "" });
+  const [partner, setPartner] = useState({ name: "", phone: "", email: "", level: "" });
   const [answers, setAnswers] = useState<Record<string, string>>({ e1: "no", e2: "no", e3: "no" });
   const [titles, setTitles] = useState<HistoryRow[]>(initialHistory);
   // Championship History is only shown when the player says they have won a championship (question 3).
@@ -118,6 +118,7 @@ export default function RegisterWizard({
 
   function nextFromEligibility() {
     if (doubles && !partner.name.trim()) return setError(tx.errPartner);
+    if (doubles && !partner.level) return setError(tx.errPartnerLevel);
     if (hasTitles) go("titles");
     else void toReview();
   }
@@ -343,6 +344,20 @@ export default function RegisterWizard({
                 <span>{tx.partnerEmail}</span>
                 <input type="email" value={partner.email} onChange={(e) => setPartner({ ...partner, email: e.target.value })} />
               </label>
+              <label className="field">
+                <span><RequiredLabel text={tx.partnerLevel} /></span>
+                <select value={partner.level} onChange={(e) => setPartner({ ...partner, level: e.target.value })}>
+                  <option value="" disabled>
+                    {tx.partnerLevelSelect}
+                  </option>
+                  <option value="UNKNOWN">{tx.partnerLevelUnknown}</option>
+                  {SELF_LEVELS.map((l) => (
+                    <option key={l} value={l.toFixed(1)}>
+                      {l.toFixed(1)}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </div>
         )}
@@ -483,7 +498,7 @@ export default function RegisterWizard({
         <div className="kv"><span>{tx.category}</span><span>{division.name}</span></div>
         <div className="kv"><span>{tx.fee}</span><span>{money(division.fee)}{doubles ? t.common.perPair : ""}</span></div>
         <div className="kv"><span>{tx.preferredDate}</span><span>{dateLabel}</span></div>
-        {doubles && <div className="kv"><span>{tx.partner}</span><span>{partner.name}{partner.phone ? ` · ${partner.phone}` : ""}</span></div>}
+        {doubles && <div className="kv"><span>{tx.partner}</span><span>{partner.name}{partner.phone ? ` · ${partner.phone}` : ""} · {partner.level === "UNKNOWN" ? tx.partnerLevelUnknown : `${tx.levelShort} ${partner.level}`}</span></div>}
         <div className="kv">
           <span>{tx.answers}</span>
           <span>{QUESTION_KEYS.map((key, i) => `${i + 1}: ${answers[key] === "yes" ? t.common.yes : t.common.no}`).join(" · ")}</span>

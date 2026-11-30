@@ -90,7 +90,7 @@ export default async function TournamentView({
             const pct = div.capacity ? Math.min(100, (div.active_count / div.capacity) * 100) : 0;
             const existing = mineByDivision.get(div.division_id);
             const elig = eligibility.get(div.division_id);
-            const blocked = elig?.result === "RED" ? reasonText(lang, elig.reason) : null;
+            const blocked = elig?.result === "RED" ? reasonText(lang, elig.reason ?? "") : null;
             const badge = !div.is_open
               ? tx.badge.closed
               : !open

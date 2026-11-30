@@ -33,6 +33,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             {[
               ["Applications", apps.length],
               ["Confirmed", count("CONFIRMED")],
+              ["Needs Review", count("SUBMITTED")],
               ["Payment Review", count("PAYMENT_SUBMITTED")],
               ["Waiting List", count("WAITING_LIST")],
             ].map(([label, n]) => (

@@ -58,6 +58,16 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
     );
   };
 
+  // YELLOW-flagged application (champion history, partner change): Admin approves, then the player pays.
+  const approve = () =>
+    run((db) =>
+      db
+        .from("registrations")
+        .update({ registration_status: "PAYMENT_REQUIRED", payment_status: "PENDING", admin_note: note || null, updated_at: now() })
+        .eq("registration_id", a.registration_id)
+        .eq("registration_status", "SUBMITTED"),
+    );
+
   const release = () =>
     run(async (db) => {
       const r = await db
@@ -86,6 +96,11 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
               {busy && <Spinner />}Confirm Payment / Application
             </button>
           )}
+          {status === "SUBMITTED" && (
+            <button className="btn" onClick={approve} disabled={busy}>
+              {busy && <Spinner />}Approve &amp; Request Payment
+            </button>
+          )}
           {status === "WAITING_LIST" && (
             <>
               <button className="btn" onClick={release} disabled={busy}>
@@ -101,7 +116,7 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
               Reject Application
             </button>
           )}
-          {!canReject && status !== "PAYMENT_SUBMITTED" && <p className="muted">No actions for {status.replaceAll("_", " ")}.</p>}
+          {!canReject && status !== "PAYMENT_SUBMITTED" && status !== "SUBMITTED" && <p className="muted">No actions for {status.replaceAll("_", " ")}.</p>}
         </div>
         {rejecting && (
           <div style={{ marginTop: 14 }}>

@@ -64,7 +64,10 @@ export default async function ReviewPage({
             <div className="row"><b>Status</b><StatusBadge value={a.registration_status} /></div>
             <div className="row"><b>Payment</b><span>{a.payment_status || "—"}</span></div>
             <div className="row"><b>Preferred date</b><span>{a.application_snapshot?.preferred_competition_date_label || a.application_snapshot?.preferred_competition_date || "—"}</span></div>
-            <div className="row"><b>Partner</b><span>{a.application_snapshot?.partner?.name || "—"}</span></div>
+            <div className="row"><b>Partner</b><span>
+              {a.application_snapshot?.partner?.name || "—"}
+              {a.application_snapshot?.partner?.name ? ` · Level ${a.application_snapshot.partner.level ?? "not sure"}` : ""}
+            </span></div>
             {a.reject_reason && <div className="row"><b>Reject reason</b><span>{a.reject_reason}</span></div>}
           </div>
           <div className="card">
