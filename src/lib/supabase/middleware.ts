@@ -28,28 +28,33 @@ export async function updateSession(request: NextRequest) {
   // Do not run code between createServerClient and getUser: it refreshes the session.
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
+
+  // If the auth user was deleted or the session is otherwise invalid,
+  // do not treat the JWT as a valid Player/Admin session.
+  const authenticatedUser = authError ? null : user;
 
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 
   const isAdminPath = path === "/admin" || path.startsWith("/admin/");
 
-  if (!user && !isPublic) {
+  if (!authenticatedUser && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = isAdminPath ? "/admin/login" : "/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
 
-  if (isAdminPath && !isPublic && user?.app_metadata?.role !== "admin") {
+  if (isAdminPath && !isPublic && authenticatedUser?.app_metadata?.role !== "admin") {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
 
-  if (user && path === "/login") {
+  if (authenticatedUser && path === "/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     url.search = "";

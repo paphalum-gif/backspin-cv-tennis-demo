@@ -7,8 +7,12 @@ export async function requirePlayer() {
   const supabase = await createClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  // A deleted/invalid Supabase auth user can leave a stale browser session.
+  // Treat that session as signed out instead of trying to provision a Player
+  // with an auth_user_id that no longer exists.
+  if (authError || !user) redirect("/login");
   const player = await ensurePlayer(supabase, user);
   return { supabase, user, player };
 }
