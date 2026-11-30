@@ -80,7 +80,7 @@ export async function GET() {
 
   const workbook = buildXlsx("Player History", rows);
 
-  return new NextResponse(workbook, {
+  return new NextResponse(new Uint8Array(workbook), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": 'attachment; filename="backspin-player-history.xlsx"',
