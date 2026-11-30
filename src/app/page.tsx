@@ -20,13 +20,20 @@ export default async function Home() {
   try {
     player = await ensurePlayer(supabase, user);
   } catch (e) {
+    const errorMessage =
+      e instanceof Error
+        ? e.message
+        : typeof e === "object" && e !== null && "message" in e
+          ? String((e as { message?: unknown }).message || "Unknown account error")
+          : String(e || "Unknown account error");
+    console.error("[home] Player account bootstrap failed", { errorMessage });
     return (
       <main className="wrap">
         <section className="card narrow center">
           <h1>{t.home.loadErrorTitle}</h1>
           <div className="notice red">
             {t.home.loadError}{" "}
-            {e instanceof Error ? e.message : String(e)}
+            {errorMessage}
           </div>
         </section>
       </main>
