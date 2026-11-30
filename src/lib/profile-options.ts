@@ -1,5 +1,14 @@
 export const GENDERS = ["Female", "Male", "LGBTQIA+", "Prefer not to say"] as const;
 
+export const OCCUPATIONS = [
+  "Student (School)",
+  "Student (University)",
+  "Private Company Employee",
+  "Government / State Enterprise Employee",
+  "Business Owner",
+  "Freelancer",
+] as const;
+
 export const EXPERIENCE: { label: string; years: number }[] = [
   { label: "< 1 year", years: 0.5 },
   { label: "1–3 years", years: 2 },
