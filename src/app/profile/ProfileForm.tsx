@@ -35,7 +35,7 @@ type Values = {
   photo: FileList | null;
 };
 
-export default function ProfileForm({ player, fallbackEmail, lang }: { player: Player; fallbackEmail: string | null; lang: Lang }) {
+export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: { player: Player; fallbackEmail: string | null; photoUrl: string | null; lang: Lang }) {
   const tx = dict(lang).profile;
   const common = dict(lang).common;
   const router = useRouter();
