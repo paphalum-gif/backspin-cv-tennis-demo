@@ -278,3 +278,16 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .no-tournament-card p { margin: 0 16px 28px; }
 @media (max-width: 700px) { .profile-photo-editor { flex-direction: column; text-align: center; } .profile-photo-editor-copy { width: 100%; } }
 @media (max-width: 640px) { .account-copy b { max-width: 90px; } .account-summary { padding-right: 8px; } }
+
+
+.field .field-hint { color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.45; }
+.level-result-disclaimer { margin-top: 22px; padding: 16px 18px; border-radius: 12px; background: #f6f8fb; color: var(--muted); text-align: left; font-size: 13px; line-height: 1.7; }
+.level-result-disclaimer p { margin: 0; }
+.level-result-disclaimer p + p { margin-top: 12px; }
+@media (max-width: 640px) {
+  .account-menu .menu { left: 0; right: auto; width: min(220px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+  .player-bar { overflow-x: clip; }
+  .player-actions { min-width: 0; }
+  .account-menu { min-width: 0; }
+  .level-result-disclaimer { padding: 14px 15px; font-size: 13px; line-height: 1.65; }
+}
