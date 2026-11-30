@@ -78,7 +78,7 @@ export default async function Home() {
         </div>
       ) : (
         <div className="card wide center no-tournament-card">
-          <img src="/no-tournament.svg" alt={t.home.noneTitle} className="no-tournament-image" />
+          <img src="/backspin-tournament-coming-soon.jpg" alt={t.home.noneTitle} className="no-tournament-image" />
           <h2>{t.home.noneTitle}</h2>
           <p className="muted">{t.home.noneDesc}</p>
         </div>
