@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Player } from "@/lib/players";
 import type { Tournament } from "@/lib/admin/types";
 import { money } from "@/lib/admin/types";
-import { CHAMPION_CATEGORIES, SELF_LEVELS, SKILLS, experienceLabel, findChampionCategory } from "@/lib/profile-options";
+import { CHAMPION_CATEGORIES, SKILLS, experienceLabel, findChampionCategory } from "@/lib/profile-options";
 import { type DivisionWithCount } from "@/lib/tournaments";
 import Qualifications from "@/components/Qualifications";
 import RuleAndRegulations from "@/components/RuleAndRegulations";
