@@ -4,11 +4,20 @@ import { loadTournamentData } from "@/lib/admin/server";
 
 const cell = (v: unknown) => `"${String(v ?? "").replaceAll('"', '""')}"`;
 
+const SKILL_COLUMNS = [
+  ["skill_rally", "Rally"],
+  ["skill_serve", "Serve"],
+  ["skill_net", "Net"],
+  ["skill_match_experience", "Match Experience"],
+  ["skill_unforced_errors", "Unforced Errors"],
+] as const;
+
 const PROFILE_COLUMNS = [
   "player_id","name","nickname","phone","email","date_of_birth","gender","occupation",
   "medical_condition","emergency_contact_name","emergency_contact_phone","line_id",
   "instagram_id","regular_tennis_court","tennis_experience_years","verification_status",
-  "skill_profile","level","level_method","level_assessed_at","self_level","self_level_answered_at",
+  "level","level_method","level_assessed_at","self_level","self_level_answered_at",
+  ...SKILL_COLUMNS.map(([key]) => key),
   "external_history",
 ] as const;
 
@@ -31,11 +40,14 @@ async function exportPlayers(supabase: Awaited<ReturnType<typeof createClient>>)
     PROFILE_COLUMNS.map(cell).join(","),
     ...(players || []).map((p) => {
       const histories = historyByPlayer.get(String(p.player_id)) || [];
+      const skills = (p.skill_profile || {}) as Record<string, unknown>;
       const historyText = histories.map((h) => [
         h.tournament_name,h.tournament_year,h.format,h.category_name,h.level,h.result,h.partner_name,
       ].filter((x) => x !== null && x !== undefined && x !== "").join(" | ")).join(" || ");
       return PROFILE_COLUMNS.map((key) => cell(
-        key === "external_history" ? historyText : (p as Record<string, unknown>)[key],
+        key === "external_history" ? historyText : key.startsWith("skill_")
+          ? skills[SKILL_COLUMNS.find(([skillKey]) => skillKey === key)?.[1] || ""]
+          : (p as Record<string, unknown>)[key],
       )).join(",");
     }),
   ];
@@ -76,8 +88,9 @@ export async function GET(request: Request) {
   const PROFILE_FIELDS = [
     "name","nickname","phone","email","date_of_birth","gender","occupation","medical_condition",
     "emergency_contact_name","emergency_contact_phone","line_id","instagram_id","regular_tennis_court",
-    "tennis_experience_years","verification_status","skill_profile","level","level_method",
+    "tennis_experience_years","verification_status","level","level_method",
     "level_assessed_at","self_level","self_level_answered_at",
+    ...SKILL_COLUMNS.map(([key]) => key),
   ] as const;
 
   const header = [
@@ -100,7 +113,9 @@ export async function GET(request: Request) {
       a.registration_status,a.payment_status,a.eligibility_result,a.eligibility_reason,
       application.preferred_competition_date_label || application.preferred_competition_date,
       a.submitted_at,a.confirmed_at,a.admin_note,a.reject_reason,
-      ...PROFILE_FIELDS.map((field) => profile[field]),
+      ...PROFILE_FIELDS.map((field) => field.startsWith("skill_")
+        ? ((a.skill_assessment || {}) as Record<string, unknown>)[SKILL_COLUMNS.find(([skillKey]) => skillKey === field)?.[1] || ""]
+        : profile[field]),
       a.external_history_snapshot,a.eligibility_answers,a.skill_assessment,
       partner.player_id || "",partner.name || "",partner.phone || "",
       partner.level ?? (partnerProfile?.level ?? ""),

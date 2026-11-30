@@ -92,7 +92,8 @@ export default function RegisterWizard({
   const [ackQualifications, setAckQualifications] = useState(false);
   const [ackRules, setAckRules] = useState(false);
   const [partner, setPartner] = useState({ player_id: "", name: "", phone: "", level: "" });
-  const [partnerQuery, setPartnerQuery] = useState("");
+  const [partnerNameQuery, setPartnerNameQuery] = useState("");
+  const [partnerPhoneQuery, setPartnerPhoneQuery] = useState("");
   const [partnerSuggestions, setPartnerSuggestions] = useState<
     { player_id: string; name: string; phone: string | null; level: number | null }[]
   >([]);
@@ -122,14 +123,15 @@ export default function RegisterWizard({
   }
 
   useEffect(() => {
-    if (!doubles || partner.player_id || partnerQuery.trim().length < 2) {
+    const query = partnerNameQuery.trim() || partnerPhoneQuery.trim();
+    if (!doubles || partner.player_id || query.length < 2) {
       setPartnerSuggestions([]);
       return;
     }
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       setPartnerSearchBusy(true);
-      const { data, error } = await createClient().rpc("search_partner_players", { p_query: partnerQuery.trim() });
+      const { data, error } = await createClient().rpc("search_partner_players", { p_query: query });
       if (!cancelled) {
         setPartnerSuggestions(error ? [] : ((data || []) as { player_id: string; name: string; phone: string | null; level: number | null }[]));
         setPartnerSearchBusy(false);
@@ -139,7 +141,7 @@ export default function RegisterWizard({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [doubles, partner.player_id, partnerQuery]);
+  }, [doubles, partner.player_id, partnerNameQuery, partnerPhoneQuery]);
 
   function selectPartner(p: { player_id: string; name: string; phone: string | null; level: number | null }) {
     setPartner({
@@ -148,7 +150,8 @@ export default function RegisterWizard({
       phone: p.phone || "",
       level: p.level === null || p.level === undefined ? "" : Number(p.level).toFixed(1),
     });
-    setPartnerQuery(p.name);
+    setPartnerNameQuery(p.name);
+    setPartnerPhoneQuery(p.phone || "");
     setPartnerSuggestions([]);
     setError(null);
   }
@@ -373,11 +376,12 @@ export default function RegisterWizard({
               <div className="field" style={{ position: "relative" }}>
                 <span><RequiredLabel text={tx.partnerName} /></span>
                 <input
-                  value={partnerQuery}
+                  value={partnerNameQuery}
                   autoComplete="off"
                   placeholder={tx.partnerSearchPlaceholder}
                   onChange={(e) => {
-                    setPartnerQuery(e.target.value);
+                    setPartnerNameQuery(e.target.value);
+                    setPartnerPhoneQuery("");
                     if (partner.player_id) setPartner({ player_id: "", name: "", phone: "", level: "" });
                   }}
                 />
@@ -397,7 +401,17 @@ export default function RegisterWizard({
               </div>
               <label className="field">
                 <span><RequiredLabel text={tx.partnerPhone} /></span>
-                <input type="tel" value={partner.phone} readOnly />
+                <input
+                  type="tel"
+                  value={partnerPhoneQuery}
+                  autoComplete="off"
+                  placeholder={tx.partnerPhonePlaceholder}
+                  onChange={(e) => {
+                    setPartnerPhoneQuery(e.target.value);
+                    setPartnerNameQuery("");
+                    if (partner.player_id) setPartner({ player_id: "", name: "", phone: "", level: "" });
+                  }}
+                />
               </label>
               <label className="field">
                 <span><RequiredLabel text={tx.partnerLevel} /></span>

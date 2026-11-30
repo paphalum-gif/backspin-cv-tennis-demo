@@ -119,6 +119,35 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div className="profile-photo-editor">
+        {photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="profile-photo-preview profile-photo-preview-large" src={photoUrl} alt={tx.photo} />
+        ) : (
+          <div className="profile-photo-placeholder">?</div>
+        )}
+        <div className="profile-photo-editor-copy">
+          <h2>{tx.photo}</h2>
+          <p className="muted">{photoUrl ? (player.profile_photo_path ? tx.photoOnFile : tx.photoFromLine) : tx.photoHint}</p>
+          <label className="field profile-photo-file-field">
+            <span>{tx.changePhoto}</span>
+            <input
+              {...register("photo", {
+                validate: {
+                  present: (files) => Boolean(photoUrl || files?.length) || tx.photoRequired,
+                  image: (files) => {
+                    const file = files?.[0];
+                    return !file || (file.type.startsWith("image/") && file.size <= MAX_PHOTO_BYTES) || tx.errPhoto;
+                  },
+                },
+              })}
+              type="file"
+              accept="image/*"
+            />
+            {errors.photo?.message && <small className="field-error">{errors.photo.message}</small>}
+          </label>
+        </div>
+      </div>
       <h2>{tx.personal}</h2>
       <div className="grid">
         <Field label={tx.name} error={errors.name?.message}>
@@ -213,22 +242,6 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
             type="tel"
             inputMode="tel"
           />
-        </Field>
-        <Field label={`${tx.photo} ${player.profile_photo_path ? "" : "*"}`} error={errors.photo?.message}>
-          <input
-            {...register("photo", {
-              validate: {
-                present: (files) => Boolean(player.profile_photo_path || files?.length) || tx.photoRequired,
-                image: (files) => {
-                  const f = files?.[0];
-                  return !f || (f.type.startsWith("image/") && f.size <= MAX_PHOTO_BYTES) || tx.errPhoto;
-                },
-              },
-            })}
-            type="file"
-            accept="image/*"
-          />
-          <small className="muted">{player.profile_photo_path ? tx.photoOnFile : tx.photoHint}</small>
         </Field>
       </div>
       {error && <div className="notice red">{error}</div>}

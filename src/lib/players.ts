@@ -64,6 +64,7 @@ async function syncPlayerIdentity(db: SupabaseClient, player: Player, line: Line
   // players.line_id is the LINE ID the player types in; the LINE user ID (sub) lives in player_identities only.
   const patch: Partial<Player> = {};
   if (line.email && !player.email) patch.email = line.email;
+  if (line.picture && line.picture !== player.line_profile_photo_url) patch.line_profile_photo_url = line.picture;
   if (Object.keys(patch).length === 0) return player;
 
   const { data, error } = await db

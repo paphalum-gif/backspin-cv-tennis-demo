@@ -7,9 +7,10 @@ import { REQUIRED_PROFILE_FIELDS, type RequiredProfileField } from "@/lib/player
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ missing?: string }> }) {
   const { missing } = await searchParams;
   const { user, player, supabase } = await requirePlayer();
-  const photoUrl = player.profile_photo_path
+  const uploadedPhotoUrl = player.profile_photo_path
     ? (await supabase.storage.from("profile-photos").createSignedUrl(String(player.profile_photo_path), 3600)).data?.signedUrl ?? null
     : null;
+  const photoUrl = uploadedPhotoUrl || (typeof player.line_profile_photo_url === "string" ? player.line_profile_photo_url : null);
   const { lang, t } = await getI18n();
   const tx = t.profile;
   const labels: Record<RequiredProfileField, string> = {
