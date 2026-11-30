@@ -544,7 +544,7 @@ export default function RegisterWizard({
         <div className="kv"><span>{tx.category}</span><span>{division.name}</span></div>
         <div className="kv"><span>{tx.fee}</span><span>{money(division.fee)}{doubles ? t.common.perPair : ""}</span></div>
         <div className="kv"><span>{tx.preferredDate}</span><span>{dateLabel}</span></div>
-        {doubles && <div className="kv"><span>{tx.partner}</span><span>{partner.name}{partner.phone ? ` · ${partner.phone}` : ""} · {tx.levelShort} {partner.level}</span></div>
+        {doubles && <div className="kv"><span>{tx.partner}</span><span>{partner.name}{partner.phone ? ` · ${partner.phone}` : ""} · {tx.levelShort} {partner.level}</span></div>}
         <div className="kv">
           <span>{tx.answers}</span>
           <span>{QUESTION_KEYS.map((key, i) => `${i + 1}: ${answers[key] === "yes" ? t.common.yes : t.common.no}`).join(" · ")}</span>
