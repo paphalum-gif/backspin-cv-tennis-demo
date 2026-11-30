@@ -12,8 +12,10 @@ export default async function Home() {
   const supabase = await createClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  // Do not bootstrap a Player from a stale/deleted Supabase auth session.
+  if (authError || !user) redirect("/login");
   const { lang, t } = await getI18n();
 
   let player: Player;
