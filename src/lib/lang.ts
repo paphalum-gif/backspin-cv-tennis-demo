@@ -4,7 +4,7 @@ import { dict, type Lang } from "@/lib/i18n";
 export type { Lang };
 
 export async function getLang(): Promise<Lang> {
-  return (await cookies()).get("lang")?.value === "th" ? "th" : "en";
+  return (await cookies()).get("lang")?.value === "en" ? "en" : "th";
 }
 
 /** Language and its dictionary for a server component. */
