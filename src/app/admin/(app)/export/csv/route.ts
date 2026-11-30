@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { loadTournamentData } from "@/lib/admin/server";
-import { buildXlsx } from "@/lib/xlsx";
 
 const PROFILE_FIELDS = [
   "name",
@@ -127,12 +126,13 @@ export async function GET(request: Request) {
     ];
   });
 
-  const workbook = buildXlsx("Registrations", [header, ...rows]);
+  const cell = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+  const lines = [header.map(cell).join(","), ...rows.map((row) => row.map(cell).join(","))];
 
-  return new NextResponse(new Uint8Array(workbook), {
+  return new NextResponse("\uFEFF" + lines.join("\n"), {
     headers: {
-      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="backspin-registrations-${t}.xlsx"`,
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="backspin-registrations-${t}.csv"`,
       "Cache-Control": "no-store",
     },
   });
