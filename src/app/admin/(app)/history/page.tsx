@@ -24,8 +24,11 @@ export default async function HistoryPage() {
     <>
       <div className="top">
         <div>
-          <h1>Player History</h1>
-          <div className="muted">External tournament history and Backspin Champion records.</div>
+          <div>
+            <h1>Player History</h1>
+            <div className="muted">All player profiles plus external tournament history.</div>
+          </div>
+          <a className="btn" href="/admin/history/export">Export Excel</a>
         </div>
       </div>
       <div className="card">
