@@ -86,7 +86,7 @@ export async function GET(request: Request) {
 
   const partnerMap = new Map((partners || []).map((p) => [String(p.player_id), p as Record<string, unknown>]));
   const PROFILE_FIELDS = [
-    "name","nickname","phone","email","date_of_birth","gender","occupation","medical_condition",
+    "player_id","name","nickname","phone","email","date_of_birth","gender","occupation","medical_condition",
     "emergency_contact_name","emergency_contact_phone","line_id","instagram_id","regular_tennis_court",
     "tennis_experience_years","verification_status","level","level_method",
     "level_assessed_at","self_level","self_level_answered_at",
