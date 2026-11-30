@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Spinner from "@/components/Spinner";
 import LinkPending from "@/components/LinkPending";
 import RequiredLabel from "@/components/RequiredLabel";
@@ -91,7 +91,12 @@ export default function RegisterWizard({
   const [preferredDate, setPreferredDate] = useState(ANY_DATE);
   const [ackQualifications, setAckQualifications] = useState(false);
   const [ackRules, setAckRules] = useState(false);
-  const [partner, setPartner] = useState({ name: "", phone: "", email: "", level: "" });
+  const [partner, setPartner] = useState({ player_id: "", name: "", phone: "", level: "" });
+  const [partnerQuery, setPartnerQuery] = useState("");
+  const [partnerSuggestions, setPartnerSuggestions] = useState<
+    { player_id: string; name: string; phone: string | null; level: number | null }[]
+  >([]);
+  const [partnerSearchBusy, setPartnerSearchBusy] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({ e1: "no", e2: "no", e3: "no" });
   const [titles, setTitles] = useState<HistoryRow[]>(initialHistory);
   // Championship History is only shown when the player says they have won a championship (question 3).
@@ -116,8 +121,41 @@ export default function RegisterWizard({
     go("eligibility");
   }
 
+  useEffect(() => {
+    if (!doubles || partner.player_id || partnerQuery.trim().length < 2) {
+      setPartnerSuggestions([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setPartnerSearchBusy(true);
+      const { data, error } = await createClient().rpc("search_partner_players", { p_query: partnerQuery.trim() });
+      if (!cancelled) {
+        setPartnerSuggestions(error ? [] : ((data || []) as { player_id: string; name: string; phone: string | null; level: number | null }[]));
+        setPartnerSearchBusy(false);
+      }
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [doubles, partner.player_id, partnerQuery]);
+
+  function selectPartner(p: { player_id: string; name: string; phone: string | null; level: number | null }) {
+    setPartner({
+      player_id: p.player_id,
+      name: p.name,
+      phone: p.phone || "",
+      level: p.level === null || p.level === undefined ? "" : Number(p.level).toFixed(1),
+    });
+    setPartnerQuery(p.name);
+    setPartnerSuggestions([]);
+    setError(null);
+  }
+
   function nextFromEligibility() {
-    if (doubles && !partner.name.trim()) return setError(tx.errPartner);
+    if (doubles && !partner.player_id) return setError(tx.errPartner);
+    if (doubles && !partner.phone) return setError(tx.errPartnerPhone);
     if (doubles && !partner.level) return setError(tx.errPartnerLevel);
     if (hasTitles) go("titles");
     else void toReview();
@@ -332,33 +370,41 @@ export default function RegisterWizard({
             <h2 style={{ marginTop: 0 }}>{tx.partnerTitle}</h2>
             <div className="notice">{tx.partnerNotice}</div>
             <div className="grid" style={{ marginTop: 14 }}>
-              <label className="field">
+              <div className="field" style={{ position: "relative" }}>
                 <span><RequiredLabel text={tx.partnerName} /></span>
-                <input value={partner.name} onChange={(e) => setPartner({ ...partner, name: e.target.value })} />
-              </label>
+                <input
+                  value={partnerQuery}
+                  autoComplete="off"
+                  placeholder={tx.partnerSearchPlaceholder}
+                  onChange={(e) => {
+                    setPartnerQuery(e.target.value);
+                    if (partner.player_id) setPartner({ player_id: "", name: "", phone: "", level: "" });
+                  }}
+                />
+                {partnerSearchBusy && <small className="muted">{tx.partnerSearching}</small>}
+                {!partner.player_id && partnerSuggestions.length > 0 && (
+                  <div className="partner-suggestions">
+                    {partnerSuggestions.map((p) => (
+                      <button key={p.player_id} type="button" className="partner-suggestion" onClick={() => selectPartner(p)}>
+                        <span>
+                          <b>{p.name}</b>
+                          <small>{p.phone || "—"}{p.level !== null && p.level !== undefined ? ` · ${tx.levelShort} ${Number(p.level).toFixed(1)}` : ""}</small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <label className="field">
-                <span>{tx.partnerPhone}</span>
-                <input type="tel" value={partner.phone} onChange={(e) => setPartner({ ...partner, phone: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>{tx.partnerEmail}</span>
-                <input type="email" value={partner.email} onChange={(e) => setPartner({ ...partner, email: e.target.value })} />
+                <span><RequiredLabel text={tx.partnerPhone} /></span>
+                <input type="tel" value={partner.phone} readOnly />
               </label>
               <label className="field">
                 <span><RequiredLabel text={tx.partnerLevel} /></span>
-                <select value={partner.level} onChange={(e) => setPartner({ ...partner, level: e.target.value })}>
-                  <option value="" disabled>
-                    {tx.partnerLevelSelect}
-                  </option>
-                  <option value="UNKNOWN">{tx.partnerLevelUnknown}</option>
-                  {SELF_LEVELS.map((l) => (
-                    <option key={l} value={l.toFixed(1)}>
-                      {l.toFixed(1)}
-                    </option>
-                  ))}
-                </select>
+                <input value={partner.level ? `${tx.levelShort} ${partner.level}` : ""} readOnly placeholder={tx.partnerLevelSelect} />
               </label>
             </div>
+            {partner.player_id && <div className="notice">{tx.partnerSelected}</div>
           </div>
         )}
         <div className="card wide">
@@ -498,7 +544,7 @@ export default function RegisterWizard({
         <div className="kv"><span>{tx.category}</span><span>{division.name}</span></div>
         <div className="kv"><span>{tx.fee}</span><span>{money(division.fee)}{doubles ? t.common.perPair : ""}</span></div>
         <div className="kv"><span>{tx.preferredDate}</span><span>{dateLabel}</span></div>
-        {doubles && <div className="kv"><span>{tx.partner}</span><span>{partner.name}{partner.phone ? ` · ${partner.phone}` : ""} · {partner.level === "UNKNOWN" ? tx.partnerLevelUnknown : `${tx.levelShort} ${partner.level}`}</span></div>}
+        {doubles && <div className="kv"><span>{tx.partner}</span><span>{partner.name}{partner.phone ? ` · ${partner.phone}` : ""} · {tx.levelShort} {partner.level}</span></div>
         <div className="kv">
           <span>{tx.answers}</span>
           <span>{QUESTION_KEYS.map((key, i) => `${i + 1}: ${answers[key] === "yes" ? t.common.yes : t.common.no}`).join(" · ")}</span>
