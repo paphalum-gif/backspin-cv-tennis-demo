@@ -129,7 +129,7 @@ export async function GET(request: Request) {
 
   const workbook = buildXlsx("Registrations", [header, ...rows]);
 
-  return new NextResponse(workbook, {
+  return new NextResponse(new Uint8Array(workbook), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="backspin-registrations-${t}.xlsx"`,
