@@ -48,6 +48,7 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
 .field small { font-weight: 400; font-size: 12px; }
+.field .field-hint { color: var(--muted); line-height: 1.35; }
 .field input, .field select {
   font: inherit; font-weight: 400; padding: 10px 12px;
   border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink);
@@ -149,6 +150,7 @@ h2 { font-size: 18px; margin: 20px 0 12px; }
 }
 .account-menu .menu a:hover, .account-menu .menu button:hover { background: #eef3fb; color: var(--blue); }
 @media (max-width: 640px) {
+  .account-menu .menu { left: 0; right: auto; min-width: 220px; max-width: calc(100vw - 32px); }
   .player-bar { padding: 10px 16px; }
   .player-brand { font-size: 15px; letter-spacing: 0.1em; gap: 10px; }
   .player-brand img { width: 36px; height: 36px; }
