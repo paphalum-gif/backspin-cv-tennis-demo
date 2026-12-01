@@ -54,7 +54,20 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (authenticatedUser && path === "/login") {
+  // Player and Admin use the same Supabase project, so an Admin email session
+  // can otherwise look like a valid Player session on "/". Keep the two entry
+  // points separate: Admin sessions go to Admin, while "/login" remains available
+  // so the user can explicitly switch to LINE Player login.
+  const isAdminUser = authenticatedUser?.app_metadata?.role === "admin";
+
+  if (isAdminUser && !isAdminPath && path !== "/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  if (authenticatedUser && path === "/login" && !isAdminUser) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     url.search = "";
