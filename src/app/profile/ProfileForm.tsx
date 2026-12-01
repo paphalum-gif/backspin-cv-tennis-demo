@@ -17,6 +17,14 @@ const PHONE = /^\+?\d{9,15}$/;
 const LINE_ID = /^@?[a-zA-Z0-9._-]{1,20}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const LEGACY_OCCUPATIONS: Record<string, string> = {
+  "นักเรียน นักศึกษา": "Student",
+  "พนักงานบริษัทเอกชน": "Private Company Employee",
+  "ข้าราชการ/รัฐวิสาหกิจ": "Government / State Enterprise",
+  "เจ้าของกิจการ": "Business Owner",
+  "ฟรีแลนซ์": "Freelancer",
+};
+
 type Values = {
   name: string;
   nickname: string;
@@ -55,7 +63,7 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
       email: s(player.email) || fallbackEmail || "",
       date_of_birth: s(player.date_of_birth),
       gender: s(player.gender),
-      occupation: s(player.occupation),
+      occupation: LEGACY_OCCUPATIONS[s(player.occupation)] ?? s(player.occupation),
       line_id: s(player.line_id),
       instagram_id: s(player.instagram_id),
       regular_tennis_court: s(player.regular_tennis_court),
@@ -195,9 +203,11 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
             ))}
           </select>
         </Field>
-        <Field label={tx.occupation}>
-          <select {...register("occupation")}>
-            <option value="">{lang === "th" ? "เลือกอาชีพ" : "Select occupation"}</option>
+        <Field label={tx.occupation} error={errors.occupation?.message}>
+          <select {...register("occupation", required())}>
+            <option value="" disabled>
+              {lang === "th" ? "เลือกอาชีพ" : "Select occupation"}
+            </option>
             {OCCUPATIONS.map((occupation) => (
               <option key={occupation} value={occupation}>
                 {opt(lang, occupation)}
@@ -225,8 +235,11 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
         <Field label={tx.court} error={errors.regular_tennis_court?.message} hint={tx.courtHint}>
           <input {...register("regular_tennis_court", required())} />
         </Field>
-        <Field label={tx.experience}>
-          <select {...register("experience")}>
+        <Field label={tx.experience} error={errors.experience?.message}>
+          <select {...register("experience", required())}>
+            <option value="" disabled>
+              {lang === "th" ? "เลือกประสบการณ์" : "Select experience"}
+            </option>
             {EXPERIENCE.map((x) => (
               <option key={x.label} value={x.label}>
                 {opt(lang, x.label)}
