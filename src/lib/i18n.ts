@@ -715,11 +715,11 @@ export const dict = (lang: Lang): Dict => (lang === "th" ? th : en);
 /** Thai labels for values stored in English (gender, experience, skill answers, results). */
 const TH_OPTIONS: Record<string, string> = {
   Female: "หญิง",
-  "นักเรียน นักศึกษา": "Student",
-  "พนักงานบริษัทเอกชน": "Private Company Employee",
-  "ข้าราชการ/รัฐวิสาหกิจ": "Government / State Enterprise",
-  "เจ้าของกิจการ": "Business Owner",
-  "ฟรีแลนซ์": "Freelancer",
+  Student: "นักเรียน นักศึกษา",
+  "Private Company Employee": "พนักงานบริษัทเอกชน",
+  "Government / State Enterprise": "ข้าราชการ/รัฐวิสาหกิจ",
+  "Business Owner": "เจ้าของกิจการ",
+  Freelancer: "ฟรีแลนซ์",
   Male: "ชาย",
   "Prefer not to say": "ไม่ระบุ",
   "< 1 year": "น้อยกว่า 1 ปี",
