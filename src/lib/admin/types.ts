@@ -12,6 +12,7 @@ export type Tournament = {
   description_en: string | null;
   payment_account_name: string | null;
   payment_qr_path: string | null;
+  banner_path: string | null;
   rules_th: string | null;
   rules_en: string | null;
 };
