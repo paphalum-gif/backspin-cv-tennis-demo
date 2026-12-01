@@ -9,6 +9,11 @@ import { createClient } from "@/lib/supabase/client";
 import type { Division, Tournament } from "@/lib/admin/types";
 import { DEFAULT_RULES } from "@/lib/tournaments";
 
+const MAX_BANNER_BYTES = 5 * 1024 * 1024;
+const BANNER_WIDTH = 1920;
+const BANNER_HEIGHT = 1080;
+const BANNER_BUCKET = "tournament-banners";
+
 const LEVELS = ["3.0", "3.5", "4.0", "4.5", "5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0", "9.5", "10.0"];
 const STATUSES = ["Draft", "Open", "Closed", "Completed"];
 
@@ -57,7 +62,7 @@ const defaultRow = (name = "Men's Singles 3.5", level = "3.5"): CategoryRow => (
   is_open: true,
 });
 
-export default function TournamentForm({ tournament, divisions }: { tournament?: Tournament; divisions?: Division[] }) {
+export default function TournamentForm({ tournament, divisions, currentBannerUrl }: { tournament?: Tournament; divisions?: Division[]; currentBannerUrl?: string | null }) {
   const router = useRouter();
   const editing = Boolean(tournament);
   const [rows, setRows] = useState<CategoryRow[]>(
@@ -65,6 +70,9 @@ export default function TournamentForm({ tournament, divisions }: { tournament?:
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [bannerBusy, setBannerBusy] = useState(false);
+  const [bannerError, setBannerError] = useState<string | null>(null);
+  const [bannerUrl, setBannerUrl] = useState(currentBannerUrl ?? null);
 
   const update = (key: string, patch: Partial<CategoryRow>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -132,6 +140,82 @@ export default function TournamentForm({ tournament, divisions }: { tournament?:
     sort_order: r.sort_order,
     updated_at: new Date().toISOString(),
   });
+
+  async function validateBanner(file: File) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      throw new Error("Banner must be JPG, PNG or WebP.");
+    }
+    if (file.size > MAX_BANNER_BYTES) throw new Error("Banner must be 5 MB or smaller.");
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const dimensions = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+        image.onerror = () => reject(new Error("The banner image could not be read."));
+        image.src = objectUrl;
+      });
+      if (dimensions.width !== BANNER_WIDTH || dimensions.height !== BANNER_HEIGHT) {
+        throw new Error("Banner must be exactly 1920 × 1080 px (16:9).");
+      }
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  async function uploadBanner() {
+    if (!tournament) {
+      setBannerError("Save the tournament first, then upload its banner.");
+      return;
+    }
+    const input = document.querySelector<HTMLInputElement>('input[name="tournament_banner"]');
+    const file = input?.files?.[0];
+    if (!file) {
+      setBannerError("Please choose a banner image first.");
+      return;
+    }
+    setBannerBusy(true);
+    setBannerError(null);
+    try {
+      await validateBanner(file);
+      const db = createClient();
+      const path = `${tournament.tournament_id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const up = await db.storage.from(BANNER_BUCKET).upload(path, file, { upsert: false, cacheControl: "3600" });
+      if (up.error) throw up.error;
+      const saved = await db.from("tournaments").update({ banner_path: path, updated_at: new Date().toISOString() }).eq("tournament_id", tournament.tournament_id);
+      if (saved.error) {
+        await db.storage.from(BANNER_BUCKET).remove([path]);
+        throw saved.error;
+      }
+      const signed = await db.storage.from(BANNER_BUCKET).createSignedUrl(path, 3600);
+      if (signed.error || !signed.data?.signedUrl) throw signed.error ?? new Error("Could not preview the uploaded banner.");
+      if (tournament.banner_path && tournament.banner_path !== path) {
+        await db.storage.from(BANNER_BUCKET).remove([tournament.banner_path]);
+      }
+      setBannerUrl(signed.data.signedUrl);
+      if (input) input.value = "";
+    } catch (e) {
+      setBannerError(e instanceof Error ? e.message : "Could not upload banner.");
+    } finally {
+      setBannerBusy(false);
+    }
+  }
+
+  async function removeBanner() {
+    if (!tournament || !tournament.banner_path) return;
+    setBannerBusy(true);
+    setBannerError(null);
+    try {
+      const db = createClient();
+      const saved = await db.from("tournaments").update({ banner_path: null, updated_at: new Date().toISOString() }).eq("tournament_id", tournament.tournament_id);
+      if (saved.error) throw saved.error;
+      await db.storage.from(BANNER_BUCKET).remove([tournament.banner_path]);
+      setBannerUrl(null);
+    } catch (e) {
+      setBannerError(e instanceof Error ? e.message : "Could not remove banner.");
+    } finally {
+      setBannerBusy(false);
+    }
+  }
 
   async function uploadQr(db: ReturnType<typeof createClient>, tournamentId: string, file: File | null) {
     if (!file) return;
@@ -252,7 +336,34 @@ export default function TournamentForm({ tournament, divisions }: { tournament?:
         </div>
       </div>
 
-      <div className="card">
+<div className="card">
+        <div className="eyebrow">TOURNAMENT BANNER</div>
+        <h2>Banner Image</h2>
+        <p className="muted">Upload a banner for this tournament. Required size: 1920 × 1080 px (16:9). JPG, PNG or WebP · max 5 MB.</p>
+        {bannerUrl && (
+          <div className="site-asset-preview">
+            <img src={bannerUrl} alt="Tournament banner preview" />
+          </div>
+        )}
+        {!tournament && <div className="notice">Create the tournament first, then return here to upload its banner.</div>}
+        <div className="grid2">
+          <label className="field">
+            <span>Tournament Banner</span>
+            <input name="tournament_banner" type="file" accept="image/jpeg,image/png,image/webp" disabled={!tournament || bannerBusy} />
+          </label>
+        </div>
+        {bannerError && <div className="notice red">{bannerError}</div>}
+        {tournament && (
+          <div className="actions">
+            <button className="btn secondary" type="button" onClick={uploadBanner} disabled={bannerBusy}>
+              {bannerBusy ? <><Spinner />Uploading…</> : bannerUrl ? "Replace Banner" : "Upload Banner"}
+            </button>
+            {bannerUrl && <button className="btn ghost" type="button" onClick={removeBanner} disabled={bannerBusy}>Remove Banner</button>}
+          </div>
+        )}
+      </div>
+
+            <div className="card">
         <div className="eyebrow">STEP 2 OF 3</div>
         <div className="top">
           <div>
