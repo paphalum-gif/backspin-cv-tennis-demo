@@ -203,8 +203,8 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
             ))}
           </select>
         </Field>
-        <Field label={tx.occupation} error={errors.occupation?.message}>
-          <select {...register("occupation", required())}>
+        <Field label={tx.occupation}>
+          <select {...register("occupation")}>
             <option value="" disabled>
               {lang === "th" ? "เลือกอาชีพ" : "Select occupation"}
             </option>
