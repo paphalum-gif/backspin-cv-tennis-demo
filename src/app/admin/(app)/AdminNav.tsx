@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/admin/waiting", label: "Waiting List" },
   { href: "/admin/history", label: "Player History" },
   { href: "/admin/export", label: "Export" },
+  { href: "/admin/settings", label: "Site Settings" },
 ];
 
 export default function AdminNav() {
