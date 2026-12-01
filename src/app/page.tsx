@@ -7,6 +7,7 @@ import LinkPending from "@/components/LinkPending";
 import TournamentView from "@/components/TournamentView";
 import { fmtDate, getTournament, isRegistrationOpen, listOpenTournaments } from "@/lib/tournaments";
 import { getI18n } from "@/lib/lang";
+import { getNoTournamentImageUrl } from "@/lib/site-settings";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -45,6 +46,7 @@ export default async function Home() {
   if (!hasSavedProfile(player)) redirect("/profile");
 
   const tournaments = await listOpenTournaments(supabase);
+  const noTournamentImageUrl = tournaments.length ? null : await getNoTournamentImageUrl(supabase);
 
   if (tournaments.length === 1) {
     const data = await getTournament(supabase, tournaments[0].tournament_id);
@@ -78,7 +80,7 @@ export default async function Home() {
         </div>
       ) : (
         <div className="card wide center no-tournament-card">
-          <img src="/no-tournament.svg" alt={t.home.noneTitle} className="no-tournament-image" />
+          <img src={noTournamentImageUrl ?? "/no-tournament.svg"} alt={t.home.noneTitle} className="no-tournament-image" />
           <h2>{t.home.noneTitle}</h2>
           <p className="muted">{t.home.noneDesc}</p>
         </div>
