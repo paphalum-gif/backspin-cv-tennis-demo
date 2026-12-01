@@ -1,7 +1,7 @@
 
 export const OCCUPATIONS = [
   "Student",
-  "Private Company Employee",
+  "Company Employee",
   "Government / State Enterprise",
   "Business Owner",
   "Freelancer",
