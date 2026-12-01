@@ -38,24 +38,33 @@ export default function SkillForm({
       return;
     }
     const skill = Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key))]));
-    const { error } = await createClient()
-      .from("players")
-      .update({
+    const sameSkill = SKILLS.every((x) => saved[x.key] === skill[x.key]);
+
+    if (!sameSkill) {
+      const update: Record<string, unknown> = {
         skill_profile: skill,
-        // Suggested level from the answers; not shown to the player. Never overwrite a level set another way.
-        ...(levelMethod === null || levelMethod === "SKILL_QUESTIONNAIRE"
-          ? { level: suggestedLevel(skill), level_method: "SKILL_QUESTIONNAIRE", level_assessed_at: new Date().toISOString() }
-          : {}),
         updated_at: new Date().toISOString(),
-      })
-      .eq("player_id", playerId);
-    if (error) {
-      setError(`${t.profile.skillSaveError} ${error.message}`);
-      setBusy(false);
-      return;
+      };
+      // Suggested level from the answers; not shown to the player. Never overwrite a level set another way.
+      if (levelMethod === null || levelMethod === "SKILL_QUESTIONNAIRE") {
+        update.level = suggestedLevel(skill);
+        update.level_method = "SKILL_QUESTIONNAIRE";
+        update.level_assessed_at = new Date().toISOString();
+      }
+
+      const { error } = await createClient()
+        .from("players")
+        .update(update)
+        .eq("player_id", playerId);
+
+      if (error) {
+        setError(`${t.profile.skillSaveError} ${error.message}`);
+        setBusy(false);
+        return;
+      }
     }
+
     router.push("/profile/level");
-    router.refresh();
   }
 
   return (
