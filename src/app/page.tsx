@@ -8,6 +8,15 @@ import TournamentView from "@/components/TournamentView";
 import { fmtDate, getTournament, isRegistrationOpen, listOpenTournaments } from "@/lib/tournaments";
 import { getI18n } from "@/lib/lang";
 import { getNoTournamentImageUrl } from "@/lib/site-settings";
+import { getTournamentBannerUrl } from "@/lib/tournament-assets";
+
+async function TournamentListBanner({ path, name }: { path: string | null; name: string }) {
+  if (!path) return null;
+  const supabase = await createClient();
+  const url = await getTournamentBannerUrl(supabase, path);
+  if (!url) return null;
+  return <div className="tournament-list-banner"><img src={url} alt={name} /></div>;
+}
 
 export default async function Home() {
   const supabase = await createClient();
@@ -68,6 +77,7 @@ export default async function Home() {
           {tournaments.map((x) => (
             <Link key={x.tournament_id} href={`/tournaments/${x.tournament_id}`} className="card card-link">
               <LinkPending />
+              <TournamentListBanner path={x.banner_path} name={x.name} />
               <h2 style={{ margin: "0 0 6px" }}>{x.name}</h2>
               <p className="muted" style={{ margin: 0 }}>
                 {fmtDate(x.start_at, lang)}–{fmtDate(x.end_at, lang)} · {x.venue || "Backspin Tennis Club"}
