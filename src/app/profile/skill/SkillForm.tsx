@@ -31,7 +31,13 @@ export default function SkillForm({
     setBusy(true);
     setError(null);
     const f = new FormData(e.currentTarget);
-    const skill = Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key) ?? x.default)]));
+    const missing = SKILLS.filter((x) => !String(f.get(x.key) ?? "").trim());
+    if (missing.length) {
+      setError(lang === "th" ? "กรุณาเลือกทักษะให้ครบทุกข้อ" : "Please select an answer for every skill question.");
+      setBusy(false);
+      return;
+    }
+    const skill = Object.fromEntries(SKILLS.map((x) => [x.key, String(f.get(x.key))]));
     const { error } = await createClient()
       .from("players")
       .update({
@@ -57,8 +63,11 @@ export default function SkillForm({
       <div className="grid">
         {SKILLS.map((x) => (
           <label className="field" key={x.key}>
-            <span>{opt(lang, x.key)}</span>
-            <select name={x.key} defaultValue={x.options.includes(saved[x.key]) ? saved[x.key] : x.default}>
+            <span>{opt(lang, x.key)} *</span>
+            <select name={x.key} defaultValue={x.options.includes(saved[x.key]) ? saved[x.key] : ""} required>
+              <option value="" disabled>
+                {lang === "th" ? "เลือกคำตอบ" : "Select an answer"}
+              </option>
               {x.options.map((o) => (
                 <option key={o} value={o}>
                   {opt(lang, o)}
