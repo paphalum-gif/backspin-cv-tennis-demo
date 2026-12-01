@@ -716,7 +716,7 @@ export const dict = (lang: Lang): Dict => (lang === "th" ? th : en);
 const TH_OPTIONS: Record<string, string> = {
   Female: "หญิง",
   Student: "นักเรียน นักศึกษา",
-  "Private Company Employee": "พนักงานบริษัทเอกชน",
+  "Company Employee": "พนักงานบริษัทเอกชน",
   "Government / State Enterprise": "ข้าราชการ/รัฐวิสาหกิจ",
   "Business Owner": "เจ้าของกิจการ",
   Freelancer: "ฟรีแลนซ์",
