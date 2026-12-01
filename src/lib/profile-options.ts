@@ -1,10 +1,10 @@
 
 export const OCCUPATIONS = [
-  "นักเรียน นักศึกษา",
-  "พนักงานบริษัทเอกชน",
-  "ข้าราชการ/รัฐวิสาหกิจ",
-  "เจ้าของกิจการ",
-  "ฟรีแลนซ์",
+  "Student",
+  "Private Company Employee",
+  "Government / State Enterprise",
+  "Business Owner",
+  "Freelancer",
 ] as const;
 
 export const GENDERS = ["Female", "Male", "LGBTQIA+", "Prefer not to say"] as const;
@@ -17,8 +17,8 @@ export const EXPERIENCE: { label: string; years: number }[] = [
 ];
 
 export function experienceLabel(years: number | null | undefined) {
-  if (years == null) return EXPERIENCE[0].label;
-  return EXPERIENCE.find((e) => e.years === Number(years))?.label ?? EXPERIENCE[0].label;
+  if (years == null) return "";
+  return EXPERIENCE.find((e) => e.years === Number(years))?.label ?? "";
 }
 
 export function experienceYears(label: string) {
