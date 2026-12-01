@@ -50,31 +50,39 @@ export default function LevelForm({
     setBusy(true);
     setError(null);
     try {
-      const db = createClient();
       const self = level === UNKNOWN ? null : Number(level);
       const withEvidence = !isUnknown && evidence === "upload";
-      const update: Record<string, unknown> = {
-        self_level: self,
-        self_level_answered_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      if (isUnknown || evidence === "none") update.level_evidence_path = null;
-      if (!isUnknown && evidence === "upload" && file) {
-        const path = `${playerId}/level-evidence-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
-        if (up.error) throw up.error;
-        update.level_evidence_path = path;
+      const selfChanged = self !== selfLevel;
+      const evidenceChoiceChanged = withEvidence !== hasEvidence;
+      const shouldSave = selfChanged || evidenceChoiceChanged || Boolean(file);
+
+      if (shouldSave) {
+        const db = createClient();
+        const update: Record<string, unknown> = {
+          self_level: self,
+          updated_at: new Date().toISOString(),
+        };
+        if (selfChanged) update.self_level_answered_at = new Date().toISOString();
+        if (isUnknown || evidence === "none") update.level_evidence_path = null;
+        if (!isUnknown && evidence === "upload" && file) {
+          const path = `${playerId}/level-evidence-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+          const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
+          if (up.error) throw up.error;
+          update.level_evidence_path = path;
+        }
+        if ((RECALCULATED_METHODS as readonly (string | null)[]).includes(levelMethod)) {
+          const final = resolveLevel(self, withEvidence, suggested);
+          const currentFinal = resolveLevel(selfLevel, hasEvidence, suggested);
+          if (final.level !== currentFinal.level || final.method !== currentFinal.method) {
+            update.level = final.level;
+            update.level_method = final.method;
+            update.level_assessed_at = new Date().toISOString();
+          }
+        }
+        const { error } = await db.from("players").update(update).eq("player_id", playerId);
+        if (error) throw error;
       }
-      if ((RECALCULATED_METHODS as readonly (string | null)[]).includes(levelMethod)) {
-        const final = resolveLevel(self, withEvidence, suggested);
-        update.level = final.level;
-        update.level_method = final.method;
-        update.level_assessed_at = new Date().toISOString();
-      }
-      const { error } = await db.from("players").update(update).eq("player_id", playerId);
-      if (error) throw error;
       router.push("/profile/level/result");
-      router.refresh();
     } catch (err) {
       setError(`${tx.levelSaveError} ${err instanceof Error ? err.message : String(err)}`);
       setBusy(false);
