@@ -18,6 +18,7 @@ const LINE_ID = /^@?[a-zA-Z0-9._-]{1,20}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LEGACY_OCCUPATIONS: Record<string, string> = {
+  "Private Company Employee": "Company Employee",
   "นักเรียน นักศึกษา": "Student",
   "พนักงานบริษัทเอกชน": "Company Employee",
   "ข้าราชการ/รัฐวิสาหกิจ": "Government / State Enterprise",
