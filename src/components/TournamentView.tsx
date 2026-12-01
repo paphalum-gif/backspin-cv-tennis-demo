@@ -9,6 +9,7 @@ import type { Tournament } from "@/lib/admin/types";
 import { fmtDate, fmtDateTime, isRegistrationOpen, myEligibility, type DivisionWithCount } from "@/lib/tournaments";
 import { getI18n } from "@/lib/lang";
 import { opt, reasonText } from "@/lib/i18n";
+import { getTournamentBannerUrl } from "@/lib/tournament-assets";
 
 export default async function TournamentView({
   supabase,
@@ -29,6 +30,7 @@ export default async function TournamentView({
   const closedNote = notYet ? tx.opensAt(fmtDateTime(t.registration_open_at, lang)) : tx.closedAt(fmtDateTime(t.registration_close_at, lang));
   const description = (lang === "th" ? t.description_th : null) || t.description_en;
   const customRules = lang === "th" ? t.rules_th : t.rules_en;
+  const bannerUrl = await getTournamentBannerUrl(supabase, t.banner_path);
 
   const { data: mine } = await supabase
     .from("registrations")
@@ -46,6 +48,11 @@ export default async function TournamentView({
       <p className="muted">
         {fmtDate(t.start_at, lang)}–{fmtDate(t.end_at, lang)} · {t.venue || "Backspin Tennis Club"}
       </p>
+      {bannerUrl && (
+        <div className="tournament-banner">
+          <img src={bannerUrl} alt={t.name} />
+        </div>
+      )}
 
       <div className="card wide">
         <div className="meta3">
