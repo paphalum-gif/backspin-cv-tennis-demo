@@ -260,7 +260,29 @@ stable
 set search_path = public, auth, pg_temp
 as $$
   select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
-$$;
+$;
+
+create table if not exists site_settings (
+  key text primary key,
+  value text,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id) on delete set null
+);
+
+insert into site_settings(key, value)
+values ('no_tournament_image_path', null)
+on conflict (key) do nothing;
+
+alter table site_settings enable row level security;
+
+create policy "site_settings_authenticated_read" on site_settings
+  for select to authenticated
+  using (true);
+
+create policy "site_settings_admin_write" on site_settings
+  for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
 
 alter table players enable row level security;
 alter table player_identities enable row level security;
