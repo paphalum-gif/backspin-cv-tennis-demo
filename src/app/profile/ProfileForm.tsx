@@ -19,7 +19,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LEGACY_OCCUPATIONS: Record<string, string> = {
   "นักเรียน นักศึกษา": "Student",
-  "พนักงานบริษัทเอกชน": "Private Company Employee",
+  "พนักงานบริษัทเอกชน": "Company Employee",
   "ข้าราชการ/รัฐวิสาหกิจ": "Government / State Enterprise",
   "เจ้าของกิจการ": "Business Owner",
   "ฟรีแลนซ์": "Freelancer",
@@ -89,12 +89,11 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
     const text = (x: string) => x.trim() || null;
     const file = v.photo?.[0] ?? null;
     try {
-      const db = createClient();
-      const update: Record<string, unknown> = {
+      const desired: Record<string, unknown> = {
         name: text(v.name),
         nickname: text(v.nickname),
-        phone: digits(v.phone),
-        email: text(v.email) || fallbackEmail,
+        phone: digits(v.phone) || null,
+        email: text(v.email) || fallbackEmail || null,
         date_of_birth: text(v.date_of_birth),
         gender: text(v.gender),
         occupation: text(v.occupation),
@@ -104,20 +103,46 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
         tennis_experience_years: experienceYears(v.experience),
         medical_condition: text(v.medical_condition),
         emergency_contact_name: text(v.emergency_contact_name),
-        emergency_contact_phone: digits(v.emergency_contact_phone),
-        updated_at: new Date().toISOString(),
+        emergency_contact_phone: digits(v.emergency_contact_phone) || null,
       };
-      if (file) {
-        const path = `${player.player_id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
-        if (up.error) throw up.error;
-        update.profile_photo_path = path;
+
+      const current: Record<string, unknown> = {
+        name: text(s(player.name)),
+        nickname: text(s(player.nickname)),
+        phone: digits(s(player.phone)) || null,
+        email: text(s(player.email)) || fallbackEmail || null,
+        date_of_birth: text(s(player.date_of_birth)),
+        gender: text(s(player.gender)),
+        occupation: text(s(player.occupation)),
+        line_id: text(s(player.line_id)),
+        instagram_id: text(s(player.instagram_id)),
+        regular_tennis_court: text(s(player.regular_tennis_court)),
+        tennis_experience_years: experienceYears(experienceLabel(player.tennis_experience_years as number | null)),
+        medical_condition: text(s(player.medical_condition)),
+        emergency_contact_name: text(s(player.emergency_contact_name)),
+        emergency_contact_phone: digits(s(player.emergency_contact_phone)) || null,
+      };
+
+      const changed = Object.keys(desired).some((key) => desired[key] !== current[key]);
+
+      if (changed || file) {
+        const db = createClient();
+        const update: Record<string, unknown> = {
+          ...desired,
+          updated_at: new Date().toISOString(),
+        };
+        if (file) {
+          const path = `${player.player_id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+          const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
+          if (up.error) throw up.error;
+          update.profile_photo_path = path;
+        }
+        const { error } = await db.from("players").update(update).eq("player_id", player.player_id);
+        if (error) throw error;
       }
-      const { error } = await db.from("players").update(update).eq("player_id", player.player_id);
-      if (error) throw error;
+
       setLeaving(true);
       router.push("/profile/skill");
-      router.refresh();
     } catch (err) {
       setError(`${tx.saveError} ${err instanceof Error ? err.message : String(err)}`);
     }
