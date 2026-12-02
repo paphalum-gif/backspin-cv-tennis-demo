@@ -314,6 +314,9 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
         );
         if (dr.error) throw dr.error;
         await uploadQr(db, createdId, qrFile);
+        if (bannerFile) {
+          await uploadBannerForTournament(db, createdId, bannerFile);
+        }
       }
       router.push("/admin/tournaments");
       router.refresh();
