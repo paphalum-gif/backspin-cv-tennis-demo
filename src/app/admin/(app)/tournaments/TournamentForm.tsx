@@ -10,8 +10,8 @@ import type { Division, Tournament } from "@/lib/admin/types";
 import { DEFAULT_RULES } from "@/lib/tournaments";
 
 const MAX_BANNER_BYTES = 5 * 1024 * 1024;
-const BANNER_WIDTH = 1920;
-const BANNER_HEIGHT = 1080;
+const BANNER_ASPECT_RATIO = 16 / 9;
+const BANNER_ASPECT_TOLERANCE = 0.01; // allow normal image-export rounding while keeping banners effectively 16:9
 const BANNER_BUCKET = "tournament-banners";
 
 const LEVELS = ["3.0", "3.5", "4.0", "4.5", "5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0", "9.5", "10.0"];
@@ -154,8 +154,9 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
         image.onerror = () => reject(new Error("The banner image could not be read."));
         image.src = objectUrl;
       });
-      if (dimensions.width !== BANNER_WIDTH || dimensions.height !== BANNER_HEIGHT) {
-        throw new Error("Banner must be exactly 1920 × 1080 px (16:9).");
+      const ratio = dimensions.width / dimensions.height;
+      if (Math.abs(ratio - BANNER_ASPECT_RATIO) > BANNER_ASPECT_TOLERANCE) {
+        throw new Error("Banner must use a 16:9 aspect ratio.");
       }
     } finally {
       URL.revokeObjectURL(objectUrl);
@@ -366,7 +367,7 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
 <div className="card">
         <div className="eyebrow">TOURNAMENT BANNER</div>
         <h2>Banner Image</h2>
-        <p className="muted">Upload a banner for this tournament. Required size: 1920 × 1080 px (16:9). JPG, PNG or WebP · max 5 MB.</p>
+        <p className="muted">Upload a banner for this tournament. Recommended size: 1920 × 1080 px (16:9). Any 16:9 image is accepted. JPG, PNG or WebP · max 5 MB.</p>
         {bannerUrl && (
           <div className="site-asset-preview">
             <img src={bannerUrl} alt="Tournament banner preview" />
