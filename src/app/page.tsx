@@ -54,6 +54,8 @@ export default async function Home() {
 
   if (!hasSavedProfile(player)) redirect("/profile");
 
+  // Only show tournaments that are actually open for registration.
+  // "Open" tournament status alone is not enough.
   const tournaments = await listOpenTournaments(supabase);
   const noTournamentImageUrl = tournaments.length ? null : await getNoTournamentImageUrl(supabase);
 

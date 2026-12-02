@@ -7,10 +7,13 @@ export type DivisionWithCount = Division & { active_count: number };
 export const ACTIVE_STATUSES = ["SUBMITTED", "PAYMENT_REQUIRED", "PAYMENT_SUBMITTED", "CONFIRMED"];
 
 export async function listOpenTournaments(db: SupabaseClient): Promise<Tournament[]> {
+  const now = new Date().toISOString();
   const { data, error } = await db
     .from("tournaments")
     .select("*")
     .eq("status", "Open")
+    .lte("registration_open_at", now)
+    .gte("registration_close_at", now)
     .order("start_at", { ascending: true });
   if (error) throw error;
   return (data || []) as Tournament[];

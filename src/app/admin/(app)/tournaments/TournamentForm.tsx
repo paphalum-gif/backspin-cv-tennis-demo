@@ -162,6 +162,37 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
     }
   }
 
+  async function uploadBannerForTournament(
+    db: ReturnType<typeof createClient>,
+    tournamentId: string,
+    file: File,
+    previousPath?: string | null,
+  ) {
+    await validateBanner(file);
+    const path = `${tournamentId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const up = await db.storage.from(BANNER_BUCKET).upload(path, file, { upsert: false, cacheControl: "3600" });
+    if (up.error) throw up.error;
+
+    const saved = await db
+      .from("tournaments")
+      .update({ banner_path: path, updated_at: new Date().toISOString() })
+      .eq("tournament_id", tournamentId);
+    if (saved.error) {
+      await db.storage.from(BANNER_BUCKET).remove([path]);
+      throw saved.error;
+    }
+
+    if (previousPath && previousPath !== path) {
+      await db.storage.from(BANNER_BUCKET).remove([previousPath]);
+    }
+
+    const signed = await db.storage.from(BANNER_BUCKET).createSignedUrl(path, 3600);
+    if (signed.error || !signed.data?.signedUrl) {
+      throw signed.error ?? new Error("Could not preview the uploaded banner.");
+    }
+    return { path, signedUrl: signed.data.signedUrl };
+  }
+
   async function uploadBanner() {
     if (!tournament) {
       setBannerError("Save the tournament first, then upload its banner.");
@@ -176,22 +207,9 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
     setBannerBusy(true);
     setBannerError(null);
     try {
-      await validateBanner(file);
       const db = createClient();
-      const path = `${tournament.tournament_id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const up = await db.storage.from(BANNER_BUCKET).upload(path, file, { upsert: false, cacheControl: "3600" });
-      if (up.error) throw up.error;
-      const saved = await db.from("tournaments").update({ banner_path: path, updated_at: new Date().toISOString() }).eq("tournament_id", tournament.tournament_id);
-      if (saved.error) {
-        await db.storage.from(BANNER_BUCKET).remove([path]);
-        throw saved.error;
-      }
-      const signed = await db.storage.from(BANNER_BUCKET).createSignedUrl(path, 3600);
-      if (signed.error || !signed.data?.signedUrl) throw signed.error ?? new Error("Could not preview the uploaded banner.");
-      if (tournament.banner_path && tournament.banner_path !== path) {
-        await db.storage.from(BANNER_BUCKET).remove([tournament.banner_path]);
-      }
-      setBannerUrl(signed.data.signedUrl);
+      const uploaded = await uploadBannerForTournament(db, tournament.tournament_id, file, tournament.banner_path);
+      setBannerUrl(uploaded.signedUrl);
       if (input) input.value = "";
     } catch (e) {
       setBannerError(e instanceof Error ? e.message : "Could not upload banner.");
@@ -233,6 +251,8 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
     const f = new FormData(e.currentTarget);
     const qr = f.get("payment_qr");
     const qrFile = qr instanceof File && qr.size > 0 ? qr : null;
+    const banner = f.get("tournament_banner");
+    const bannerFile = banner instanceof File && banner.size > 0 ? banner : null;
     const db = createClient();
     let createdId: string | null = null;
 
@@ -278,6 +298,10 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
           if (rr.error) throw rr.error;
         }
         await uploadQr(db, id, qrFile);
+        if (bannerFile) {
+          const uploaded = await uploadBannerForTournament(db, id, bannerFile, tournament.banner_path);
+          setBannerUrl(uploaded.signedUrl);
+        }
       } else {
         const {
           data: { user },
@@ -290,6 +314,9 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
         );
         if (dr.error) throw dr.error;
         await uploadQr(db, createdId, qrFile);
+        if (bannerFile) {
+          await uploadBannerForTournament(db, createdId, bannerFile);
+        }
       }
       router.push("/admin/tournaments");
       router.refresh();
@@ -345,11 +372,11 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
             <img src={bannerUrl} alt="Tournament banner preview" />
           </div>
         )}
-        {!tournament && <div className="notice">Create the tournament first, then return here to upload its banner.</div>}
         <div className="grid2">
           <label className="field">
             <span>Tournament Banner</span>
-            <input name="tournament_banner" type="file" accept="image/jpeg,image/png,image/webp" disabled={!tournament || bannerBusy} />
+            <input name="tournament_banner" type="file" accept="image/jpeg,image/png,image/webp" disabled={bannerBusy} />
+            {!tournament && <small className="muted">The banner will be uploaded when you create the tournament.</small>}
           </label>
         </div>
         {bannerError && <div className="notice red">{bannerError}</div>}
