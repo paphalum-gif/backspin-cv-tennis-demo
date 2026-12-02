@@ -19,8 +19,8 @@ export default function LineLoginButton({ lang }: { lang: Lang }) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "custom:line",
       options: {
-        scopes: "openid profile",
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/auth/callback`,
+        scopes: "openid profile email",
+        redirectTo: `${window.location.origin}/auth/callback`,
       },
     });
     if (error) {
