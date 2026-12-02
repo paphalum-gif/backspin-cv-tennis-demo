@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { DEFAULT_NO_TOURNAMENT_IMAGE, NO_TOURNAMENT_IMAGE_KEY, SITE_ASSET_BUCKET } from "@/lib/site-settings";
 
 const MAX_BYTES = 5 * 1024 * 1024;
-const BANNER_WIDTH = 1920;
-const BANNER_HEIGHT = 1080;
+const IMAGE_ASPECT_RATIO = 16 / 9;
+const IMAGE_ASPECT_TOLERANCE = 0.01;
 
 export default function SiteAssetForm({ currentPath, currentUrl }: { currentPath: string | null; currentUrl: string }) {
   const [path, setPath] = useState(currentPath);
@@ -29,8 +29,9 @@ export default function SiteAssetForm({ currentPath, currentUrl }: { currentPath
         image.onerror = () => reject(new Error("The image could not be read."));
         image.src = objectUrl;
       });
-      if (dimensions.width !== BANNER_WIDTH || dimensions.height !== BANNER_HEIGHT) {
-        throw new Error("Image must be exactly 1920 × 1080 px (16:9).");
+      const ratio = dimensions.width / dimensions.height;
+      if (Math.abs(ratio - IMAGE_ASPECT_RATIO) > IMAGE_ASPECT_TOLERANCE) {
+        throw new Error("Image must use a 16:9 aspect ratio.");
       }
     } finally {
       URL.revokeObjectURL(objectUrl);
@@ -121,7 +122,7 @@ export default function SiteAssetForm({ currentPath, currentUrl }: { currentPath
         <label className="field">
           <span>Upload image</span>
           <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" />
-          <small className="muted">JPG, PNG or WebP · max 5 MB · required 1920 × 1080 px (16:9).</small>
+          <small className="muted">JPG, PNG or WebP · max 5 MB · recommended 1920 × 1080 px (16:9). Any 16:9 image is accepted.</small>
         </label>
       </div>
 
