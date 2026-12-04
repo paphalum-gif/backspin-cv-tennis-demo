@@ -32,6 +32,7 @@ export default function () {
     timeout: '15s',
   });
   duration.add(res.timings.duration);
+  if (__ITER === 0 && __VU === 1) { const body = res.json(); console.log('AUTH_SETTINGS mailer_autoconfirm=' + body.mailer_autoconfirm + ' disable_signup=' + body.disable_signup + ' external=' + JSON.stringify(body.external)); }
   failures.add(res.status !== 200);
   if (__ITER === 0 && __VU <= 8) {
     console.log('AUTH_SAMPLE status=' + res.status + ' duration_ms=' + res.timings.duration + ' error=' + res.error);
