@@ -1,0 +1,23 @@
+name: DEV read-path load test
+on:
+  push:
+    branches:
+      - load-test-dev
+    paths:
+      - '.github/workflows/dev-load-test.yml'
+      - 'tests/load/dev-register-load.js'
+  workflow_dispatch:
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run staged k6 load test against DEV only
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}/tests/load:/scripts" \
+            -e BASE_URL="https://develop--backspins.netlify.app" \
+            -e TOURNAMENT_ID="cbf6a6c9-e7c1-4da9-b8a5-2ebef75b46e7" \
+            -e DIVISION_ID="b95d100b-f709-42b8-8228-cea5c4f94999" \
+            grafana/k6:latest run /scripts/dev-register-load.js
