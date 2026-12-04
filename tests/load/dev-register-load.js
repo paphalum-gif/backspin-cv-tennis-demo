@@ -10,7 +10,7 @@ const base = (__ENV.BASE_URL || 'https://develop--backspins.netlify.app').replac
 const tournamentId = __ENV.TOURNAMENT_ID || 'cbf6a6c9-e7c1-4da9-b8a5-2ebef75b46e7';
 const divisionId = __ENV.DIVISION_ID || 'b95d100b-f709-42b8-8228-cea5c4f94999';
 
-http.setResponseCallback(http.expectedStatuses(200, 300));
+http.setResponseCallback(http.expectedStatuses(200, 201, 202, 204, 301, 302, 303, 304, 307, 308));
 
 export const options = {
   stages: [
@@ -48,7 +48,7 @@ export default function () {
   pageDuration.add(res.timings.duration, { page: route.label });
   statusCounts.add(1, { page: route.label, status: String(res.status) });
   serverErrorRate.add(res.status >= 500);
-  if (__ITER === 0 && __VU <= 12) console.log('LOADTEST_SAMPLE page=' + label + ' status=' + res.status + ' duration_ms=' + res.timings.duration);
+  if (__ITER === 0 && __VU <= 12) console.log('LOADTEST_SAMPLE page=' + route.label + ' status=' + res.status + ' duration_ms=' + res.timings.duration + ' error=' + res.error);
   check(res, {
     [route.label + ': responds without 5xx']: (r) => r.status > 0 && r.status < 500,
     [route.label + ': expected page/redirect']: (r) => route.expected.includes(r.status),
