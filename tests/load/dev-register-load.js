@@ -1,9 +1,10 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
-import { Trend, Rate } from 'k6/metrics';
+import { Trend, Rate, Counter } from 'k6/metrics';
 
 const pageDuration = new Trend('backspin_page_duration', true);
 const serverErrorRate = new Rate('backspin_server_error_rate');
+const statusCounts = new Counter('backspin_http_status_count');
 
 const base = (__ENV.BASE_URL || 'https://develop--backspins.netlify.app').replace(/\/$/, '');
 const tournamentId = __ENV.TOURNAMENT_ID || 'cbf6a6c9-e7c1-4da9-b8a5-2ebef75b46e7';
@@ -44,6 +45,7 @@ export default function () {
     timeout: '20s',
   });
   pageDuration.add(res.timings.duration, { page: route.label });
+  statusCounts.add(1, { page: route.label, status: String(res.status) });
   serverErrorRate.add(res.status >= 500);
   check(res, {
     [route.label + ': responds without 5xx']: (r) => r.status > 0 && r.status < 500,
