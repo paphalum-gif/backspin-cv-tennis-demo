@@ -5,7 +5,7 @@ on:
       - load-test-dev
     paths:
       - '.github/workflows/dev-load-test.yml'
-      - 'tests/load/dev-register-load.js'
+      - 'tests/load/**'
   workflow_dispatch:
 jobs:
   load-test:
@@ -13,11 +13,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Run staged k6 load test against DEV only
+      - name: Run staged k6 load test against DEV Supabase Auth only
         run: |
           docker run --rm \
             -v "${{ github.workspace }}/tests/load:/scripts" \
-            -e BASE_URL="https://develop--backspins.netlify.app" \
-            -e TOURNAMENT_ID="cbf6a6c9-e7c1-4da9-b8a5-2ebef75b46e7" \
-            -e DIVISION_ID="b95d100b-f709-42b8-8228-cea5c4f94999" \
-            grafana/k6:latest run /scripts/dev-register-load.js
+            -e SUPABASE_URL="https://dsurmqximowxoltlktit.supabase.co" \
+            -e SUPABASE_PUBLISHABLE_KEY="sb_publishable_fCh-uMNQvDiS8o4QMLiNJg_AO87wr2v" \
+            grafana/k6:latest run /scripts/dev-supabase-auth-load.js
