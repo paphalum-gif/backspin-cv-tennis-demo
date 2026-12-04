@@ -48,7 +48,7 @@ export default function () {
   pageDuration.add(res.timings.duration, { page: route.label });
   statusCounts.add(1, { page: route.label, status: String(res.status) });
   serverErrorRate.add(res.status >= 500);
-  if (__ITER === 0 && __VU <= 12) console.log('LOADTEST_SAMPLE page=' + route.label + ' status=' + res.status + ' duration_ms=' + res.timings.duration);
+  if (__ITER === 0 && __VU <= 12) console.log('LOADTEST_SAMPLE page=' + label + ' status=' + res.status + ' duration_ms=' + res.timings.duration);
   check(res, {
     [route.label + ': responds without 5xx']: (r) => r.status > 0 && r.status < 500,
     [route.label + ': expected page/redirect']: (r) => route.expected.includes(r.status),
