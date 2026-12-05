@@ -416,7 +416,7 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.map((r, index) => (
                 <tr key={r.key}>
                   <td>
                     <input value={r.name} onChange={(e) => update(r.key, { name: e.target.value })} />
@@ -444,9 +444,11 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
                     <input type="checkbox" checked={r.is_open} onChange={(e) => update(r.key, { is_open: e.target.checked })} />
                   </td>
                   <td>
-                    <button className="btn ghost" type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>
-                      Remove
-                    </button>
+                    <div className="actions">
+                      <button className="btn ghost" type="button" aria-label={`Move ${r.name} up`} title="Move up" disabled={index === 0} onClick={() => setRows((rs) => { const next = [...rs]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next; })}>↑</button>
+                      <button className="btn ghost" type="button" aria-label={`Move ${r.name} down`} title="Move down" disabled={index === rows.length - 1} onClick={() => setRows((rs) => { const next = [...rs]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; return next; })}>↓</button>
+                      <button className="btn ghost" type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>Remove</button>
+                    </div>
                   </td>
                 </tr>
               ))}
