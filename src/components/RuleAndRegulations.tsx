@@ -14,7 +14,7 @@ export default function RuleAndRegulations({ lang = "en" }: { lang?: Lang }) {
         <li>If <strong>Deuce is reached, Sudden Death (No-Ad Scoring)</strong> will apply. The next point decides the game, and the receiving player/team may choose the receiving side.</li>
         <li>In <strong>Mixed Doubles</strong>, male players must serve to and receive from male players, while female players must serve to and receive from female players.</li>
         <li>The player or team with the <strong>highest total points</strong> in each group will be declared the <strong>Champion</strong>, while the second-highest will be awarded <strong>Runner-up</strong>.</li>
-        <li>All matches will be played with <strong>two new Babolat tennis balls.</strong></li>
+        <li>All matches will be played with <strong>2 new tennis balls.</strong></li>
         <li>Players must complete check-in <strong>at least 1 hour</strong> before their scheduled match.</li>
         <li>Any player arriving <strong>more than 15 minutes late</strong> will forfeit the match.</li>
         <li>Matches will be officiated by officials certified by the <strong>Lawn Tennis Association of Thailand (LTAT)</strong>.</li>
@@ -49,7 +49,7 @@ function RuleAndRegulationsTh() {
           และผู้ที่มีคะแนนรวมเป็นอันดับสอง จะได้รับรางวัล<strong>รองชนะเลิศ</strong>
         </li>
         <li>
-          การแข่งขันทุกแมตช์ใช้ลูก <strong>Babolat</strong> โดยใช้<strong>ลูกใหม่ 2 ลูกต่อแมตช์</strong>
+          การแข่งขันจะใช้ลูกบอลใหม่ 2 ลูกต่อแมตช์
         </li>
         <li>
           ผู้เข้าแข่งขันทุกคนต้องลงทะเบียนก่อนเวลาแข่งขัน <strong>ไม่น้อยกว่า 1 ชั่วโมง</strong>
