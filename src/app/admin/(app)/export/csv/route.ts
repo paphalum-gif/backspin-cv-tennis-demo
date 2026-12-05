@@ -74,6 +74,28 @@ export async function GET(request: Request) {
   const t = params.get("t");
   if (!t) return NextResponse.json({ error: "Missing tournament" }, { status: 400 });
 
+  if (params.get("mode") === "dashboard") {
+    const { divisions, registrations } = await loadTournamentData(supabase, t);
+    const rows = divisions.map((division) => {
+      const categoryRegistrations = registrations.filter((registration) => registration.division_id === division.division_id);
+      const waiting = categoryRegistrations.filter((registration) => registration.registration_status === "WAITING_LIST").length;
+      const applications = categoryRegistrations.length - waiting;
+      const paymentReview = categoryRegistrations.filter((registration) => registration.registration_status === "PAYMENT_SUBMITTED").length;
+      const available = Math.max(0, Number(division.capacity || 0) - applications);
+      return [division.name, division.capacity, applications, paymentReview, waiting, available ? available : "Full"];
+    });
+    const header = ["Category", "Capacity", "Applications", "Payment Review", "Waiting", "Available"];
+    const csv = [header, ...rows].map((row) => row.map(cell).join(",")).join("\n");
+    return new NextResponse("\uFEFF" + csv, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="backspin-dashboard-${t}.csv"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  // Default tournament export: preserve the detailed registration spreadsheet format.
   const { registrations } = await loadTournamentData(supabase, t);
   const partnerIds = registrations
     .map((a) => (a.application_snapshot?.partner as { player_id?: string } | null | undefined)?.player_id || null)
@@ -107,7 +129,6 @@ export async function GET(request: Request) {
     const application = (a.application_snapshot || {}) as Record<string, unknown>;
     const partner = (application.partner || {}) as Record<string, unknown>;
     const partnerProfile = partner.player_id ? partnerMap.get(String(partner.player_id)) : undefined;
-
     return [
       a.registration_id,a.tournament_id,a.divisions?.name,a.divisions?.format,a.divisions?.level,a.divisions?.fee,
       a.registration_status,a.payment_status,a.eligibility_result,a.eligibility_reason,
