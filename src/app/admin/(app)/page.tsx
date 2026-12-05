@@ -49,9 +49,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <h2 style={{ margin: 0 }}>Category Overview</h2>
                 <div className="muted">Capacity and registration status for this tournament</div>
               </div>
-              <Link className="btn secondary" href={`/admin/applications?t=${tournament.tournament_id}`}><LinkPending />
-                View Applications
-              </Link>
+              <div className="actions">
+                <a className="btn secondary" href={`/admin/export/csv?mode=dashboard&t=${tournament.tournament_id}`}>Export Dashboard Data (Excel CSV)</a>
+                <Link className="btn secondary" href={`/admin/applications?t=${tournament.tournament_id}`}><LinkPending />View Applications</Link>
+              </div>
             </div>
             <div className="table-wrap">
               <table className="table">
