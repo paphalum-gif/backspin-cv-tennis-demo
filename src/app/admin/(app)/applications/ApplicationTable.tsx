@@ -19,7 +19,7 @@ export default function ApplicationTable({
   const rows = registrations.filter(
     (a) =>
       (!status || a.registration_status === status) &&
-      (!q || `${a.players?.name ?? ""} ${a.divisions?.name ?? ""}`.toLowerCase().includes(q)),
+      (!q || `${a.players?.name ?? ""} ${a.application_snapshot?.partner?.name ?? ""} ${a.divisions?.name ?? ""}`.toLowerCase().includes(q)),
   );
 
   return (
@@ -38,8 +38,9 @@ export default function ApplicationTable({
           <table className="table">
             <thead>
               <tr>
-                <th>Player</th>
+                <th>Player / Partner</th>
                 <th>Category</th>
+                <th>Registered</th>
                 <th>Eligibility</th>
                 <th>Payment</th>
                 <th>Status</th>
@@ -53,8 +54,10 @@ export default function ApplicationTable({
                     <td>
                       <b>{a.players?.name || "—"}</b>
                       <div className="muted small">{a.players?.phone || ""}</div>
+                      {a.application_snapshot?.partner?.name && <div className="muted small">Partner: {a.application_snapshot.partner.name}</div>}
                     </td>
                     <td>{a.divisions?.name || "—"}</td>
+                    <td>{a.submitted_at ? new Date(a.submitted_at).toLocaleString("en-GB", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" }) : "—"}</td>
                     <td>
                       <EligibilityBadge value={a.eligibility_result} />
                     </td>
@@ -74,7 +77,7 @@ export default function ApplicationTable({
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="empty">
+                  <td colSpan={7} className="empty">
                     No applications.
                   </td>
                 </tr>
