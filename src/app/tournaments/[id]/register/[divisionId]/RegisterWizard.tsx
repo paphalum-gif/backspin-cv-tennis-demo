@@ -124,13 +124,14 @@ export default function RegisterWizard({
 
   useEffect(() => {
     const query = partnerNameQuery.trim() || partnerPhoneQuery.trim();
+    setPartnerSuggestions([]);
     if (!doubles || partner.player_id || query.length < 2) {
-      setPartnerSuggestions([]);
+      setPartnerSearchBusy(false);
       return;
     }
     let cancelled = false;
+    setPartnerSearchBusy(true);
     const timer = window.setTimeout(async () => {
-      setPartnerSearchBusy(true);
       const { data, error } = await createClient().rpc("search_partner_players", { p_query: query });
       if (!cancelled) {
         setPartnerSuggestions(error ? [] : ((data || []) as { player_id: string; name: string; phone: string | null; level: number | null }[]));
