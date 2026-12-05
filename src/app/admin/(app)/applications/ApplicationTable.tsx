@@ -15,17 +15,26 @@ export default function ApplicationTable({
 }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
+  const [category, setCategory] = useState("");
+  const [eligibility, setEligibility] = useState("");
+  const [payment, setPayment] = useState("");
   const q = query.toLowerCase();
   const rows = registrations.filter(
     (a) =>
       (!status || a.registration_status === status) &&
+      (!category || a.divisions?.name === category) &&
+      (!eligibility || (a.eligibility_result || "") === eligibility) &&
+      (!payment || (a.payment_status || "") === payment) &&
       (!q || `${a.players?.name ?? ""} ${a.application_snapshot?.partner?.name ?? ""} ${a.divisions?.name ?? ""}`.toLowerCase().includes(q)),
   );
 
   return (
     <>
       <div className="toolbar">
-        <input placeholder="Search player or category" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input placeholder="Search singles / doubles player or partner" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <select value={category} onChange={(e) => setCategory(e.target.value)}><option value="">All categories</option>{Array.from(new Set(registrations.map((a) => a.divisions?.name).filter((v): v is string => Boolean(v)))).sort().map((v) => <option key={v} value={v}>{v}</option>)}</select>
+        <select value={eligibility} onChange={(e) => setEligibility(e.target.value)}><option value="">All eligibility</option>{Array.from(new Set(registrations.map((a) => a.eligibility_result).filter((v): v is string => Boolean(v)))).sort().map((v) => <option key={v} value={v}>{v}</option>)}</select>
+        <select value={payment} onChange={(e) => setPayment(e.target.value)}><option value="">All payment</option>{Array.from(new Set(registrations.map((a) => a.payment_status).filter((v): v is string => Boolean(v)))).sort().map((v) => <option key={v} value={v}>{v}</option>)}</select>
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {REGISTRATION_STATUSES.map((s) => (
