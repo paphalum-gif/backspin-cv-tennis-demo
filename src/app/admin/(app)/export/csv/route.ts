@@ -86,8 +86,8 @@ export async function GET(request: Request) {
   });
 
   const header = ["Category", "Capacity", "Applications", "Payment Review", "Waiting", "Available"];
-  const csv = [header, ...rows].map((row) => row.map(cell).join(",")).join("\\n");
-  return new NextResponse("\\uFEFF" + csv, {
+  const csv = [header, ...rows].map((row) => row.map(cell).join(",")).join("\n");
+  return new NextResponse("\uFEFF" + csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="backspin-dashboard-${t}.csv"`,
