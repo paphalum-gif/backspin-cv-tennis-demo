@@ -3,12 +3,13 @@ import { requirePlayer } from "@/lib/current-player";
 import ProfileForm from "./ProfileForm";
 import { getI18n } from "@/lib/lang";
 import { REQUIRED_PROFILE_FIELDS, type RequiredProfileField } from "@/lib/players";
+import { getCachedSignedUrl } from "@/lib/storage-signed-url-cache";
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ missing?: string }> }) {
   const { missing } = await searchParams;
   const { user, player, supabase } = await requirePlayer();
   const uploadedPhotoUrl = player.profile_photo_path
-    ? (await supabase.storage.from("profile-photos").createSignedUrl(String(player.profile_photo_path), 3600)).data?.signedUrl ?? null
+    ? await getCachedSignedUrl(supabase, "profile-photos", String(player.profile_photo_path), 3600, `player:${player.player_id}`)
     : null;
   const photoUrl = uploadedPhotoUrl || (typeof player.line_profile_photo_url === "string" ? player.line_profile_photo_url : null);
   const { lang, t } = await getI18n();
