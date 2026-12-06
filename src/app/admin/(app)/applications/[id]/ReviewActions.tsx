@@ -13,6 +13,8 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [noteSaving, setNoteSaving] = useState(false);
+  const [noteSaved, setNoteSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const status = a.registration_status;
 
@@ -30,6 +32,24 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
   }
 
   const now = () => new Date().toISOString();
+
+  async function saveNote() {
+    setNoteSaving(true);
+    setError(null);
+    setNoteSaved(false);
+    const { error: saveError } = await createClient()
+      .from("registrations")
+      .update({ admin_note: note.trim() || null, updated_at: now() })
+      .eq("registration_id", a.registration_id);
+    if (saveError) {
+      setError(saveError.message);
+      setNoteSaving(false);
+      return;
+    }
+    setNoteSaved(true);
+    setNoteSaving(false);
+    router.refresh();
+  }
   const reject = () => {
     if (!reason.trim()) {
       setError("Please enter a reason for rejection.");
@@ -70,8 +90,14 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
       </div>
       <div className="card">
         <h2>Admin Note</h2>
-        <textarea rows={5} value={note} onChange={(e) => setNote(e.target.value)} />
-        <p className="muted small">Saved with the next action.</p>
+        <textarea rows={5} value={note} onChange={(e) => { setNote(e.target.value); setNoteSaved(false); }} placeholder="Write an internal note about this application..." />
+        <div className="actions">
+          <button className="btn" onClick={saveNote} disabled={noteSaving || busy}>
+            {noteSaving && <Spinner />}Save Note
+          </button>
+          {noteSaved && <span className="muted small">Note saved.</span>}
+        </div>
+        <p className="muted small">Save this note independently. It will not approve, reject, or change the application status.</p>
       </div>
     </>
   );
