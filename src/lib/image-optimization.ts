@@ -39,7 +39,7 @@ export async function optimizeImageUpload(file: File, profile: ImageProfile): Pr
       img.src = objectUrl;
     });
 
-    let scale = Math.min(1, settings.maxWidth / image.naturalWidth, settings.maxHeight / image.naturalHeight);
+    const scale = Math.min(1, settings.maxWidth / image.naturalWidth, settings.maxHeight / image.naturalHeight);
     let width = Math.max(1, Math.round(image.naturalWidth * scale));
     let height = Math.max(1, Math.round(image.naturalHeight * scale));
     const canvas = document.createElement("canvas");
