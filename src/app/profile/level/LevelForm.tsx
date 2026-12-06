@@ -9,6 +9,7 @@ import { dict, type Lang } from "@/lib/i18n";
 import LinkPending from "@/components/LinkPending";
 import RequiredLabel from "@/components/RequiredLabel";
 import Spinner from "@/components/Spinner";
+import { optimizeImageUpload } from "@/lib/image-optimization";
 
 const UNKNOWN = "UNKNOWN";
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -66,9 +67,11 @@ export default function LevelForm({
         if (isUnknown || evidence === "none") update.level_evidence_path = null;
         if (!isUnknown && evidence === "upload" && file) {
           const path = `${playerId}/level-evidence-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-          const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
+          const optimizedFile = await optimizeImageUpload(file, "evidence");
+          const optimizedPath = `${playerId}/level-evidence-${Date.now()}-${optimizedFile.name}`;
+          const up = await db.storage.from("profile-photos").upload(optimizedPath, optimizedFile, { upsert: true, cacheControl: "86400" });
           if (up.error) throw up.error;
-          update.level_evidence_path = path;
+          update.level_evidence_path = optimizedPath;
         }
         if ((RECALCULATED_METHODS as readonly (string | null)[]).includes(levelMethod)) {
           const final = resolveLevel(self, withEvidence, suggested);
