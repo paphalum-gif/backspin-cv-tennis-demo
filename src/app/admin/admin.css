@@ -106,3 +106,18 @@
   .admin .detail .row > b,
   .admin .detail .row > span { flex: 1 1 auto; width: 100%; min-width: 0; text-align: left; }
 }
+
+
+/* Keep the registration status pill content-sized, not stretched like a row value. */
+.admin .detail .row > .status-value {
+  flex: 1 1 62%;
+  min-width: 0;
+  text-align: right;
+}
+.admin .detail .row > .status-value .badge {
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
