@@ -194,7 +194,7 @@ export default async function ReviewPage({
             <div className="row"><b>Category level</b><span>{a.divisions?.level ?? "—"}</span></div>
             <div className="row"><b>Fee</b><span>{a.divisions?.fee ?? "—"}</span></div>
             <div className="row"><b>Registered</b><span>{a.submitted_at ? new Date(a.submitted_at).toLocaleString("en-GB", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" }) : "—"}</span></div>
-            <div className="row"><b>Status</b><StatusBadge value={a.registration_status} /></div>
+            <div className="row"><b>Status</b><span className="status-value"><StatusBadge value={a.registration_status} /></span></div>
             <div className="row"><b>Payment</b><span>{a.payment_status || "—"}</span></div>
             <div className="row"><b>Preferred date</b><span>{a.application_snapshot?.preferred_competition_date_label || a.application_snapshot?.preferred_competition_date || "—"}</span></div>
             {a.reject_reason && <div className="row"><b>Reject reason</b><span>{a.reject_reason}</span></div>}
