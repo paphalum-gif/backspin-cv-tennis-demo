@@ -8,6 +8,7 @@ import TournamentView from "@/components/TournamentView";
 import { fmtDate, getTournament, isRegistrationOpen, listOpenTournaments } from "@/lib/tournaments";
 import { getI18n } from "@/lib/lang";
 import { getNoTournamentImageUrl } from "@/lib/site-settings";
+import { getCachedSignedUrls } from "@/lib/storage-signed-url-cache";
 
 function TournamentListBanner({ url, name }: { url: string | null; name: string }) {
   if (!url) return null;
@@ -56,8 +57,8 @@ export default async function Home() {
   const bannerPaths = [...new Set(tournaments.map((x) => x.banner_path).filter((x): x is string => Boolean(x)))];
   const bannerUrls = new Map<string, string>();
   if (bannerPaths.length) {
-    const { data } = await supabase.storage.from("tournament-banners").createSignedUrls(bannerPaths, 3600);
-    for (const item of data || []) if (item.path && item.signedUrl) bannerUrls.set(item.path, item.signedUrl);
+    const cachedUrls = await getCachedSignedUrls(supabase, "tournament-banners", bannerPaths, 3600, "shared-banners");
+    for (const [path, url] of cachedUrls) bannerUrls.set(path, url);
   }
   const noTournamentImageUrl = tournaments.length ? null : await getNoTournamentImageUrl(supabase);
 

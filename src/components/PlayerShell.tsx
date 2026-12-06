@@ -5,6 +5,7 @@ import { getI18n } from "@/lib/lang";
 import { requirePlayer } from "@/lib/current-player";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Player } from "@/lib/players";
+import { getCachedSignedUrl } from "@/lib/storage-signed-url-cache";
 
 const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
@@ -15,7 +16,7 @@ export default async function PlayerShell({ children, player: suppliedPlayer, su
   const { player, supabase } = session;
   const t = d.shell;
   const uploadedPhotoUrl = player.profile_photo_path
-    ? (await supabase.storage.from("profile-photos").createSignedUrl(String(player.profile_photo_path), 3600)).data?.signedUrl ?? null
+    ? await getCachedSignedUrl(supabase, "profile-photos", String(player.profile_photo_path), 3600, `player:${player.player_id}`)
     : null;
   const photoUrl = uploadedPhotoUrl || (typeof player.line_profile_photo_url === "string" ? player.line_profile_photo_url : null);
   const displayName = typeof player.name === "string" && player.name.trim() ? player.name : "Backspin Player";

@@ -56,7 +56,7 @@ export default function SiteAssetForm({ currentPath, currentUrl }: { currentPath
       const newPath = "no-tournament/" + Date.now() + "-" + optimizedFile.name;
 
       const uploaded = await db.storage.from(SITE_ASSET_BUCKET).upload(newPath, optimizedFile, {
-        cacheControl: "3600",
+        cacheControl: "86400",
         upsert: false,
       });
       if (uploaded.error) throw uploaded.error;

@@ -173,7 +173,7 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
     await validateBanner(file);
     const optimizedFile = await optimizeImageUpload(file, "banner");
     const path = `${tournamentId}/${Date.now()}-${optimizedFile.name}`;
-    const up = await db.storage.from(BANNER_BUCKET).upload(path, optimizedFile, { upsert: false, cacheControl: "3600" });
+    const up = await db.storage.from(BANNER_BUCKET).upload(path, optimizedFile, { upsert: false, cacheControl: "86400" });
     if (up.error) throw up.error;
 
     const saved = await db
