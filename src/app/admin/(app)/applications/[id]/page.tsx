@@ -38,6 +38,15 @@ type HistoryItem = {
   source_note?: string;
 };
 
+type ChampionHistoryItem = {
+  champion_history_id: string;
+  champion_player_id: string;
+  result_status?: string | null;
+  recorded_at?: string | null;
+  tournaments?: { name?: string | null } | null;
+  divisions?: { name?: string | null; format?: string | null; level?: number | null } | null;
+};
+
 function DataBlock({ title, value }: { title: string; value: unknown }) {
   const hasValue = value !== null && value !== undefined && (typeof value !== "object" || Object.keys(value as object).length > 0);
   return (
@@ -103,7 +112,7 @@ export default async function ReviewPage({
   const slipPath = slip.data?.slip_storage_path as string | undefined;
   const slipUrl = slipPath ? (await supabase.storage.from("payment-slips").createSignedUrl(slipPath, 600)).data?.signedUrl : null;
   const externalHistory = (externalResult.data || []) as HistoryItem[];
-  const champions = championResult.data || [];
+  const champions = (championResult.data || []) as ChampionHistoryItem[];
   const back = a.registration_status === "WAITING_LIST" ? "/admin/waiting" : "/admin/applications";
   const backHref = `${back}?t=${t ?? a.tournament_id}`;
 
@@ -152,7 +161,7 @@ export default async function ReviewPage({
             {champions.length ? (
               <div className="table-wrap"><table className="table">
                 <thead><tr><th>Player</th><th>Tournament</th><th>Category</th><th>Format</th><th>Level</th><th>Result</th><th>Recorded</th></tr></thead>
-                <tbody>{champions.map((h: any) => <tr key={h.champion_history_id}>
+                <tbody>{champions.map((h) => <tr key={h.champion_history_id}>
                   <td>{h.champion_player_id === partnerId ? partner?.name : mainPlayer?.name}</td><td>{h.tournaments?.name || "—"}</td><td>{h.divisions?.name || "—"}</td><td>{h.divisions?.format || "—"}</td><td>{h.divisions?.level ?? "—"}</td><td>{h.result_status || "Champion"}</td><td>{h.recorded_at ? new Date(h.recorded_at).toLocaleDateString("en-GB", { timeZone: "Asia/Bangkok" }) : "—"}</td>
                 </tr>)}</tbody>
               </table></div>
