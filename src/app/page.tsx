@@ -10,10 +10,7 @@ import { getI18n } from "@/lib/lang";
 import { getNoTournamentImageUrl } from "@/lib/site-settings";
 import { getTournamentBannerUrl } from "@/lib/tournament-assets";
 
-async function TournamentListBanner({ path, name }: { path: string | null; name: string }) {
-  if (!path) return null;
-  const supabase = await createClient();
-  const url = await getTournamentBannerUrl(supabase, path);
+function TournamentListBanner({ url, name }: { url: string | null; name: string }) {
   if (!url) return null;
   return <div className="tournament-list-banner"><img src={url} alt={name} /></div>;
 }
@@ -57,6 +54,12 @@ export default async function Home() {
   // Only show tournaments that are actually open for registration.
   // "Open" tournament status alone is not enough.
   const tournaments = await listOpenTournaments(supabase);
+  const bannerPaths = [...new Set(tournaments.map((x) => x.banner_path).filter((x): x is string => Boolean(x)))];
+  const bannerUrls = new Map<string, string>();
+  if (bannerPaths.length) {
+    const { data } = await supabase.storage.from("tournament-banners").createSignedUrls(bannerPaths, 3600);
+    for (const item of data || []) if (item.path && item.signedUrl) bannerUrls.set(item.path, item.signedUrl);
+  }
   const noTournamentImageUrl = tournaments.length ? null : await getNoTournamentImageUrl(supabase);
 
   if (tournaments.length === 1) {
@@ -79,7 +82,7 @@ export default async function Home() {
           {tournaments.map((x) => (
             <Link key={x.tournament_id} href={`/tournaments/${x.tournament_id}`} className="card card-link">
               <LinkPending />
-              <TournamentListBanner path={x.banner_path} name={x.name} />
+              <TournamentListBanner url={x.banner_path ? bannerUrls.get(x.banner_path) ?? null : null} name={x.name} />
               <h2 style={{ margin: "0 0 6px" }}>{x.name}</h2>
               <p className="muted" style={{ margin: 0 }}>
                 {fmtDate(x.start_at, lang)}–{fmtDate(x.end_at, lang)} · {x.venue || "Backspin Tennis Club"}
