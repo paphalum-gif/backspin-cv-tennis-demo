@@ -136,7 +136,7 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
         if (file) {
           const optimizedFile = await optimizeImageUpload(file, "profile");
           const optimizedPath = `${player.player_id}/${Date.now()}-${optimizedFile.name}`;
-          const up = await db.storage.from("profile-photos").upload(optimizedPath, optimizedFile, { upsert: true, cacheControl: "86400" });
+          const up = await db.storage.from("profile-photos").upload(optimizedPath, optimizedFile, { upsert: true, cacheControl: "3600" });
           if (up.error) throw up.error;
           update.profile_photo_path = optimizedPath;
         }
