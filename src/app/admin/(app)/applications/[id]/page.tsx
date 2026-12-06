@@ -47,12 +47,48 @@ type ChampionHistoryItem = {
   divisions?: { name?: string | null; format?: string | null; level?: number | null } | null;
 };
 
+const FIELD_LABELS: Record<string, string> = {
+  name: "Full name", nickname: "Nickname", email: "Email", phone: "Phone",
+  level: "Playing level", self_level: "Self-assessed level", level_method: "Level assessment method",
+  gender: "Gender", date_of_birth: "Date of birth", occupation: "Occupation",
+  line_id: "LINE ID", instagram_id: "Instagram", regular_tennis_court: "Regular tennis court",
+  tennis_experience_years: "Years playing tennis", medical_condition: "Medical condition",
+  emergency_contact_name: "Emergency contact", emergency_contact_phone: "Emergency phone",
+  verification_status: "Verification status", e1: "Eligibility question 1",
+  e2: "Eligibility question 2", e3: "Eligibility question 3",
+};
+const HIDDEN_FIELDS = new Set(["player_id", "auth_user_id", "profile_photo_path", "level_evidence_path", "line_profile_photo_url", "created_at", "updated_at", "level_assessed_at", "self_level_answered_at"]);
+
+function humanLabel(key: string) {
+  return FIELD_LABELS[key] || key.replaceAll("_", " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+}
+
+function displayValue(value: unknown) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "string" && ["yes", "no"].includes(value.toLowerCase())) return value.toLowerCase() === "yes" ? "Yes" : "No";
+  if (typeof value === "object") return "";
+  return String(value);
+}
+
 function DataBlock({ title, value }: { title: string; value: unknown }) {
-  const hasValue = value !== null && value !== undefined && (typeof value !== "object" || Object.keys(value as object).length > 0);
+  const record = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  const entries = record ? Object.entries(record).filter(([key, item]) => !HIDDEN_FIELDS.has(key) && item !== undefined) : [];
   return (
     <div className="card">
-      <h3>{title}</h3>
-      {hasValue ? <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 13 }}>{JSON.stringify(value, null, 2)}</pre> : <p className="muted">No data recorded.</p>}
+      <h2>{title}</h2>
+      {entries.length ? entries.map(([key, item]) => {
+        const nested = item && typeof item === "object" && !Array.isArray(item) ? Object.entries(item as Record<string, unknown>) : [];
+        if (nested.length) return (
+          <section key={key} style={{ marginTop: 16 }}>
+            <h3>{humanLabel(key)}</h3>
+            {nested.filter(([nestedKey]) => !HIDDEN_FIELDS.has(nestedKey)).map(([nestedKey, nestedValue]) => (
+              <div className="row" key={nestedKey}><b>{humanLabel(nestedKey)}</b><span>{displayValue(nestedValue) || "—"}</span></div>
+            ))}
+          </section>
+        );
+        return <div className="row" key={key}><b>{humanLabel(key)}</b><span>{displayValue(item) || "—"}</span></div>;
+      }) : <p className="muted">No data recorded.</p>}
     </div>
   );
 }
@@ -95,7 +131,7 @@ function PlayerDetails({ title, player }: { title: string; player: PlayerRecord 
         <div className="row"><b>Current level</b><span>{player.level ?? "—"} {player.level_method ? `· ${player.level_method}` : ""}</span></div>
         <div className="row"><b>Self-assessed level</b><span>{player.self_level ?? "—"}</span></div>
       </div>
-      <DataBlock title={`${title} · Skill profile`} value={player.skill_profile} />
+      <SkillAssessment title={`${title} · Skill profile`} value={player.skill_profile} />
     </>
   );
 }
