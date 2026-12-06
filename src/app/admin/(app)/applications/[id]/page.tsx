@@ -57,6 +57,27 @@ function DataBlock({ title, value }: { title: string; value: unknown }) {
   );
 }
 
+function SkillAssessment({ title, value }: { title: string; value: unknown }) {
+  const entries = value && typeof value === "object" && !Array.isArray(value)
+    ? Object.entries(value as Record<string, unknown>)
+    : [];
+  return (
+    <div className="card">
+      <h2>{title}</h2>
+      {entries.length ? (
+        <div>
+          {entries.map(([skill, answer]) => (
+            <div className="row" key={skill}>
+              <b>{skill}</b>
+              <span>{typeof answer === "string" || typeof answer === "number" ? String(answer) : JSON.stringify(answer)}</span>
+            </div>
+          ))}
+        </div>
+      ) : <p className="muted">No skill assessment recorded.</p>}
+    </div>
+  );
+}
+
 function PlayerDetails({ title, player }: { title: string; player: PlayerRecord | null }) {
   if (!player) return <div className="card"><h2>{title}</h2><p className="muted">Player profile not linked.</p></div>;
   return (
@@ -142,7 +163,10 @@ export default async function ReviewPage({
             <EligibilityBadge value={a.eligibility_result} />
             <p className="muted">{a.eligibility_reason || "—"}</p>
           </div>
-          <DataBlock title="Registration skill assessment" value={a.skill_assessment} />
+          <SkillAssessment
+            title="Skill Assessment · Registration"
+            value={a.skill_assessment ?? mainPlayer?.skill_profile ?? a.profile_snapshot?.skill_profile}
+          />
           <DataBlock title="Eligibility answers" value={a.eligibility_answers} />
           <DataBlock title="Profile snapshot at registration" value={a.profile_snapshot} />
           <div className="card">
