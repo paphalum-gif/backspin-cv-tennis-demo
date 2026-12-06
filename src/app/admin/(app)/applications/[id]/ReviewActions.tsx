@@ -13,6 +13,8 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [noteSaving, setNoteSaving] = useState(false);
+  const [noteSaved, setNoteSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const status = a.registration_status;
 
@@ -31,18 +33,29 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
 
   const now = () => new Date().toISOString();
 
+  async function saveNote() {
+    setNoteSaving(true);
+    setError(null);
+    setNoteSaved(false);
+    const { error: saveError } = await createClient()
+      .from("registrations")
+      .update({ admin_note: note.trim() || null, updated_at: now() })
+      .eq("registration_id", a.registration_id);
+    if (saveError) {
+      setError(saveError.message);
+      setNoteSaving(false);
+      return;
+    }
+    setNoteSaved(true);
+    setNoteSaving(false);
+    router.refresh();
+  }
+
   // Legacy applications can remain PAYMENT_SUBMITTED until an admin confirms them.
   const confirmLegacyPayment = () =>
     run((db) =>
-      db
-        .from("registrations")
-        .update({
-          registration_status: "CONFIRMED",
-          payment_status: "PAID",
-          confirmed_at: now(),
-          admin_note: note || null,
-          updated_at: now(),
-        })
+      db.from("registrations")
+        .update({ registration_status: "CONFIRMED", payment_status: "PAID", confirmed_at: now(), admin_note: note || null, updated_at: now() })
         .eq("registration_id", a.registration_id)
         .eq("registration_status", "PAYMENT_SUBMITTED"),
     );
@@ -53,8 +66,7 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
       return;
     }
     return run((db) =>
-      db
-        .from("registrations")
+      db.from("registrations")
         .update({ registration_status: "REJECTED", reject_reason: reason.trim(), admin_note: note || null, updated_at: now() })
         .eq("registration_id", a.registration_id),
     );
@@ -62,16 +74,12 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
 
   const release = () =>
     run(async (db) => {
-      const r = await db
-        .from("registrations")
+      const r = await db.from("registrations")
         .update({ registration_status: "PAYMENT_REQUIRED", payment_status: "PENDING", admin_note: note || null, updated_at: now() })
         .eq("registration_id", a.registration_id);
       if (r.error) return r;
-      const {
-        data: { user },
-      } = await db.auth.getUser();
-      return db
-        .from("waiting_list_entries")
+      const { data: { user } } = await db.auth.getUser();
+      return db.from("waiting_list_entries")
         .update({ state: "RELEASED", released_at: now(), released_by: user?.id ?? null })
         .eq("registration_id", a.registration_id);
     });
@@ -85,23 +93,15 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
         <div className="actions stack">
           {status === "WAITING_LIST" && (
             <>
-              <button className="btn" onClick={release} disabled={busy}>
-                {busy && <Spinner />}Release Slot
-              </button>
-              <button className="btn ghost" onClick={() => router.push(backHref)} disabled={busy}>
-                Keep on Waiting List
-              </button>
+              <button className="btn" onClick={release} disabled={busy}>{busy && <Spinner />}Release Slot</button>
+              <button className="btn ghost" onClick={() => router.push(backHref)} disabled={busy}>Keep on Waiting List</button>
             </>
           )}
           {status === "PAYMENT_SUBMITTED" && (
-            <button className="btn" onClick={confirmLegacyPayment} disabled={busy}>
-              {busy && <Spinner />}Confirm Payment / Application
-            </button>
+            <button className="btn" onClick={confirmLegacyPayment} disabled={busy}>{busy && <Spinner />}Confirm Payment / Application</button>
           )}
           {canReject && !rejecting && (
-            <button className="btn danger" onClick={() => setRejecting(true)} disabled={busy}>
-              Reject Application
-            </button>
+            <button className="btn danger" onClick={() => setRejecting(true)} disabled={busy}>Reject Application</button>
           )}
           {!canReject && <p className="muted">No actions for {status.replaceAll("_", " ")}.</p>}
         </div>
@@ -112,12 +112,8 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
               <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />
             </label>
             <div className="actions">
-              <button className="btn ghost" onClick={() => setRejecting(false)} disabled={busy}>
-                Cancel
-              </button>
-              <button className="btn danger" onClick={reject} disabled={busy}>
-                {busy && <Spinner />}Confirm Reject
-              </button>
+              <button className="btn ghost" onClick={() => setRejecting(false)} disabled={busy}>Cancel</button>
+              <button className="btn danger" onClick={reject} disabled={busy}>{busy && <Spinner />}Confirm Reject</button>
             </div>
           </div>
         )}
@@ -125,8 +121,14 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
       </div>
       <div className="card">
         <h2>Admin Note</h2>
-        <textarea rows={5} value={note} onChange={(e) => setNote(e.target.value)} />
-        <p className="muted small">Saved with the next action.</p>
+        <textarea rows={5} value={note} onChange={(e) => { setNote(e.target.value); setNoteSaved(false); }} placeholder="Write an internal note about this application..." />
+        <div className="actions">
+          <button className="btn" onClick={saveNote} disabled={noteSaving || busy}>
+            {noteSaving && <Spinner />}Save Note
+          </button>
+          {noteSaved && <span className="muted small">Note saved.</span>}
+        </div>
+        <p className="muted small">Save this note independently. It will not approve, reject, or change the application status.</p>
       </div>
     </>
   );
