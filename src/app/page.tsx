@@ -8,7 +8,6 @@ import TournamentView from "@/components/TournamentView";
 import { fmtDate, getTournament, isRegistrationOpen, listOpenTournaments } from "@/lib/tournaments";
 import { getI18n } from "@/lib/lang";
 import { getNoTournamentImageUrl } from "@/lib/site-settings";
-import { getTournamentBannerUrl } from "@/lib/tournament-assets";
 
 function TournamentListBanner({ url, name }: { url: string | null; name: string }) {
   if (!url) return null;
