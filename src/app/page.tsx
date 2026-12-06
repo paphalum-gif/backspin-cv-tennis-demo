@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requirePlayer } from "@/lib/current-player";
-import { hasSavedProfile } from "@/lib/players";
+import { createClient } from "@/lib/supabase/server";
+import { ensurePlayer, hasSavedProfile, type Player } from "@/lib/players";
 import PlayerShell from "@/components/PlayerShell";
 import LinkPending from "@/components/LinkPending";
 import TournamentView from "@/components/TournamentView";
@@ -12,8 +12,45 @@ import { getTournamentBannerUrl } from "@/lib/tournament-assets";
 
 async function TournamentListBanner({ path, name }: { path: string | null; name: string }) {
   if (!path) return null;
-  const { supabase, player } = await requirePlayer();
+  const supabase = await createClient();
+  const url = await getTournamentBannerUrl(supabase, path);
+  if (!url) return null;
+  return <div className="tournament-list-banner"><img src={url} alt={name} /></div>;
+}
+
+export default async function Home() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  // Do not bootstrap a Player from a stale/deleted Supabase auth session.
+  if (authError || !user) redirect("/login");
   const { lang, t } = await getI18n();
+
+  let player: Player;
+  try {
+    player = await ensurePlayer(supabase, user);
+  } catch (e) {
+    const errorMessage =
+      e instanceof Error
+        ? e.message
+        : typeof e === "object" && e !== null && "message" in e
+          ? String((e as { message?: unknown }).message || "Unknown account error")
+          : String(e || "Unknown account error");
+    console.error("[home] Player account bootstrap failed", { errorMessage });
+    return (
+      <main className="wrap">
+        <section className="card narrow center">
+          <h1>{t.home.loadErrorTitle}</h1>
+          <div className="notice red">
+            {t.home.loadError}{" "}
+            {errorMessage}
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   if (!hasSavedProfile(player)) redirect("/profile");
 
