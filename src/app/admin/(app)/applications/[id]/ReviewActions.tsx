@@ -50,6 +50,16 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
     setNoteSaving(false);
     router.refresh();
   }
+
+  // Legacy applications can remain PAYMENT_SUBMITTED until an admin confirms them.
+  const confirmLegacyPayment = () =>
+    run((db) =>
+      db.from("registrations")
+        .update({ registration_status: "CONFIRMED", payment_status: "PAID", confirmed_at: now(), admin_note: note || null, updated_at: now() })
+        .eq("registration_id", a.registration_id)
+        .eq("registration_status", "PAYMENT_SUBMITTED"),
+    );
+
   const reject = () => {
     if (!reason.trim()) {
       setError("Please enter a reason for rejection.");
@@ -62,6 +72,18 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
     );
   };
 
+  const release = () =>
+    run(async (db) => {
+      const r = await db.from("registrations")
+        .update({ registration_status: "PAYMENT_REQUIRED", payment_status: "PENDING", admin_note: note || null, updated_at: now() })
+        .eq("registration_id", a.registration_id);
+      if (r.error) return r;
+      const { data: { user } } = await db.auth.getUser();
+      return db.from("waiting_list_entries")
+        .update({ state: "RELEASED", released_at: now(), released_by: user?.id ?? null })
+        .eq("registration_id", a.registration_id);
+    });
+
   const canReject = ["SUBMITTED", "PAYMENT_REQUIRED", "PAYMENT_SUBMITTED", "WAITING_LIST", "CONFIRMED"].includes(status);
 
   return (
@@ -69,6 +91,15 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
       <div className="card">
         <h2>Actions</h2>
         <div className="actions stack">
+          {status === "WAITING_LIST" && (
+            <>
+              <button className="btn" onClick={release} disabled={busy}>{busy && <Spinner />}Release Slot</button>
+              <button className="btn ghost" onClick={() => router.push(backHref)} disabled={busy}>Keep on Waiting List</button>
+            </>
+          )}
+          {status === "PAYMENT_SUBMITTED" && (
+            <button className="btn" onClick={confirmLegacyPayment} disabled={busy}>{busy && <Spinner />}Confirm Payment / Application</button>
+          )}
           {canReject && !rejecting && (
             <button className="btn danger" onClick={() => setRejecting(true)} disabled={busy}>Reject Application</button>
           )}
