@@ -66,7 +66,6 @@ export default function LevelForm({
         if (selfChanged) update.self_level_answered_at = new Date().toISOString();
         if (isUnknown || evidence === "none") update.level_evidence_path = null;
         if (!isUnknown && evidence === "upload" && file) {
-          const path = `${playerId}/level-evidence-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
           const optimizedFile = await optimizeImageUpload(file, "evidence");
           const optimizedPath = `${playerId}/level-evidence-${Date.now()}-${optimizedFile.name}`;
           const up = await db.storage.from("profile-photos").upload(optimizedPath, optimizedFile, { upsert: true, cacheControl: "86400" });
