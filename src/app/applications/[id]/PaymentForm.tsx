@@ -9,7 +9,6 @@ import { dict, type Lang } from "@/lib/i18n";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-// Takes `lang`, not dictionary text: the dictionary contains functions, which cannot be passed to a Client Component.
 export default function PaymentForm({ registrationId, lang }: { registrationId: string; lang: Lang }) {
   const tx = dict(lang).payment;
   const router = useRouter();
@@ -56,7 +55,7 @@ export default function PaymentForm({ registrationId, lang }: { registrationId: 
         <span>{tx.reference}</span>
         <input name="reference" placeholder={tx.referencePh} />
       </label>
-      <div className="notice">{tx.reviewNote}</div>
+      <div className="notice">After the slip is uploaded successfully, your registration status will change to CONFIRMED automatically.</div>
       {error && <div className="notice red">{error}</div>}
       <button className="btn" type="submit" disabled={busy}>{busy ? <><Spinner />{tx.submitting}</> : tx.submit}</button>
     </form>
