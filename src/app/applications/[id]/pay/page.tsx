@@ -8,7 +8,7 @@ import { loadMyRegistration } from "@/lib/my-registrations";
 import { fmtDateTime } from "@/lib/tournaments";
 import { getI18n } from "@/lib/lang";
 
-/** Payment 1: what to pay and where. */
+/** Payment 1: what to pay and where. Payment is required before leaving this step. */
 export default async function PayPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, player } = await requirePlayer();
@@ -27,10 +27,7 @@ export default async function PayPage({ params }: { params: Promise<{ id: string
       <div className="eyebrow">{tx.step1}</div>
       <h1>{tx.title}</h1>
       <p className="muted">{tx.desc}</p>
-      <div className="stepper">
-        <span className="on" />
-        <span />
-      </div>
+      <div className="stepper"><span className="on" /><span /></div>
 
       <div className="card wide">
         <h2 style={{ marginTop: 0 }}>{tx.summary}</h2>
@@ -45,14 +42,12 @@ export default async function PayPage({ params }: { params: Promise<{ id: string
         {qrUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="qr" src={qrUrl} alt="Payment QR code" />
-        ) : (
-          <p className="muted">{tx.qrMissing}</p>
-        )}
+        ) : <p className="muted">{tx.qrMissing}</p>}
         <b>{a.tournaments?.payment_account_name || "Backspin Tennis Club"}</b>
         <p className="muted">{tx.account}</p>
         <div className="notice yellow">{tx.deadline(fmtDateTime(a.tournaments?.payment_deadline_at, lang))}</div>
+        <p className="muted">Payment and slip upload are required now to complete registration.</p>
         <div className="actions">
-          <Link className="btn secondary" href={`/applications/${id}`}><LinkPending />{tx.payLater}</Link>
           <Link className="btn" href={`/applications/${id}/pay/upload`}><LinkPending />{tx.paid}</Link>
         </div>
       </div>

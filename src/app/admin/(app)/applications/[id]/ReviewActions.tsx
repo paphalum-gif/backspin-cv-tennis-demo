@@ -31,20 +31,6 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
 
   const now = () => new Date().toISOString();
 
-  const confirm = () =>
-    run((db) =>
-      db
-        .from("registrations")
-        .update({
-          registration_status: "CONFIRMED",
-          payment_status: a.payment_status === "PAYMENT_SUBMITTED" ? "PAID" : a.payment_status,
-          confirmed_at: now(),
-          admin_note: note || null,
-          updated_at: now(),
-        })
-        .eq("registration_id", a.registration_id),
-    );
-
   const reject = () => {
     if (!reason.trim()) {
       setError("Please enter a reason for rejection.");
@@ -57,16 +43,6 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
         .eq("registration_id", a.registration_id),
     );
   };
-
-  // YELLOW-flagged application (champion history, partner change): Admin approves, then the player pays.
-  const approve = () =>
-    run((db) =>
-      db
-        .from("registrations")
-        .update({ registration_status: "PAYMENT_REQUIRED", payment_status: "PENDING", admin_note: note || null, updated_at: now() })
-        .eq("registration_id", a.registration_id)
-        .eq("registration_status", "SUBMITTED"),
-    );
 
   const release = () =>
     run(async (db) => {
@@ -84,23 +60,13 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
         .eq("registration_id", a.registration_id);
     });
 
-  const canReject = ["SUBMITTED", "PAYMENT_REQUIRED", "PAYMENT_SUBMITTED", "WAITING_LIST"].includes(status);
+  const canReject = ["SUBMITTED", "PAYMENT_REQUIRED", "PAYMENT_SUBMITTED", "WAITING_LIST", "CONFIRMED"].includes(status);
 
   return (
     <>
       <div className="card">
         <h2>Actions</h2>
         <div className="actions stack">
-          {status === "PAYMENT_SUBMITTED" && (
-            <button className="btn" onClick={confirm} disabled={busy}>
-              {busy && <Spinner />}Confirm Payment / Application
-            </button>
-          )}
-          {status === "SUBMITTED" && (
-            <button className="btn" onClick={approve} disabled={busy}>
-              {busy && <Spinner />}Approve &amp; Request Payment
-            </button>
-          )}
           {status === "WAITING_LIST" && (
             <>
               <button className="btn" onClick={release} disabled={busy}>
@@ -116,7 +82,7 @@ export default function ReviewActions({ registration: a, backHref }: { registrat
               Reject Application
             </button>
           )}
-          {!canReject && status !== "PAYMENT_SUBMITTED" && status !== "SUBMITTED" && <p className="muted">No actions for {status.replaceAll("_", " ")}.</p>}
+          {!canReject && <p className="muted">No actions for {status.replaceAll("_", " ")}.</p>}
         </div>
         {rejecting && (
           <div style={{ marginTop: 14 }}>
