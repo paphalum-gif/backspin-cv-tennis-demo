@@ -65,7 +65,7 @@ export default async function Home() {
     const data = await getTournament(supabase, tournaments[0].tournament_id);
     if (data) {
       return (
-        <PlayerShell>
+        <PlayerShell player={player} supabase={supabase}>
           <TournamentView supabase={supabase} player={player} tournament={data.tournament} divisions={data.divisions} />
         </PlayerShell>
       );
@@ -73,7 +73,7 @@ export default async function Home() {
   }
 
   return (
-    <PlayerShell>
+    <PlayerShell player={player} supabase={supabase}>
       <div className="eyebrow">{t.home.eyebrow}</div>
       <h1>{t.home.title}</h1>
       {tournaments.length ? (
