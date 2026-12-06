@@ -32,13 +32,16 @@ export default async function TournamentView({
   const customRules = lang === "th" ? t.rules_th : t.rules_en;
   const bannerUrl = await getTournamentBannerUrl(supabase, t.banner_path);
 
-  const { data: mine } = await supabase
-    .from("registrations")
-    .select("registration_id,division_id,registration_status")
-    .eq("main_player_id", player.player_id)
-    .eq("tournament_id", id)
-    .neq("registration_status", "REJECTED");
-  const eligibility = await myEligibility(supabase, id);
+  const [mineResult, eligibility] = await Promise.all([
+    supabase
+      .from("registrations")
+      .select("registration_id,division_id,registration_status")
+      .eq("main_player_id", player.player_id)
+      .eq("tournament_id", id)
+      .neq("registration_status", "REJECTED"),
+    myEligibility(supabase, id),
+  ]);
+  const { data: mine } = mineResult;
   const mineByDivision = new Map((mine || []).map((r) => [r.division_id as string, r.registration_id as string]));
 
   return (
