@@ -47,12 +47,55 @@ type ChampionHistoryItem = {
   divisions?: { name?: string | null; format?: string | null; level?: number | null } | null;
 };
 
-function DataBlock({ title, value }: { title: string; value: unknown }) {
-  const hasValue = value !== null && value !== undefined && (typeof value !== "object" || Object.keys(value as object).length > 0);
+const FIELD_LABELS: Record<string, string> = {
+  name: "Full name", email: "Email", level: "Player level", phone: "Phone",
+  gender: "Gender", line_id: "LINE ID", nickname: "Nickname", player_id: "Player ID",
+  occupation: "Occupation", self_level: "Self-assessed level", instagram_id: "Instagram ID",
+  level_method: "Level assessment method", date_of_birth: "Date of birth",
+  skill_profile: "Skill assessment", level_assessed_at: "Level assessed at",
+  medical_condition: "Medical condition", profile_photo_path: "Profile photo",
+  level_evidence_path: "Level evidence", verification_status: "Verification status",
+  regular_tennis_court: "Regular tennis court", emergency_contact_name: "Emergency contact name",
+  line_profile_photo_url: "LINE profile photo", self_level_answered_at: "Self-level answered at",
+  emergency_contact_phone: "Emergency contact phone", tennis_experience_years: "Tennis experience (years)",
+  e1: "Eligibility question 1 (e1)", e2: "Eligibility question 2 (e2)", e3: "Eligibility question 3 (e3)",
+};
+
+function fieldLabel(key: string) {
+  return FIELD_LABELS[key] || key.replace(/_/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+}
+
+function displayValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  return Array.isArray(value) ? value.map(displayValue).join(", ") : "See details below";
+}
+
+function ReadableDataBlock({ title, value }: { title: string; value: unknown }) {
+  const entries = value && typeof value === "object" && !Array.isArray(value)
+    ? Object.entries(value as Record<string, unknown>)
+    : [];
   return (
     <div className="card">
-      <h3>{title}</h3>
-      {hasValue ? <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 13 }}>{JSON.stringify(value, null, 2)}</pre> : <p className="muted">No data recorded.</p>}
+      <h2>{title}</h2>
+      {entries.length ? entries.map(([key, item]) => {
+        const nested = item && typeof item === "object" && !Array.isArray(item);
+        return (
+          <div key={key}>
+            {nested ? (
+              <div style={{ padding: "10px 0" }}>
+                <h3 style={{ marginBottom: 8 }}>{fieldLabel(key)}</h3>
+                {Object.entries(item as Record<string, unknown>).map(([childKey, childValue]) => (
+                  <div className="row" key={childKey}><b>{fieldLabel(childKey)}</b><span>{displayValue(childValue)}</span></div>
+                ))}
+              </div>
+            ) : (
+              <div className="row"><b>{fieldLabel(key)}</b><span>{displayValue(item)}</span></div>
+            )}
+          </div>
+        );
+      }) : <p className="muted">No data recorded.</p>}
     </div>
   );
 }
@@ -95,7 +138,7 @@ function PlayerDetails({ title, player }: { title: string; player: PlayerRecord 
         <div className="row"><b>Current level</b><span>{player.level ?? "—"} {player.level_method ? `· ${player.level_method}` : ""}</span></div>
         <div className="row"><b>Self-assessed level</b><span>{player.self_level ?? "—"}</span></div>
       </div>
-      <DataBlock title={`${title} · Skill profile`} value={player.skill_profile} />
+      <SkillAssessment title={`${title} · Skill Assessment`} value={player.skill_profile} />
     </>
   );
 }
@@ -167,8 +210,8 @@ export default async function ReviewPage({
             title="Skill Assessment · Registration"
             value={a.skill_assessment ?? mainPlayer?.skill_profile ?? a.profile_snapshot?.skill_profile}
           />
-          <DataBlock title="Eligibility answers" value={a.eligibility_answers} />
-          <DataBlock title="Profile snapshot at registration" value={a.profile_snapshot} />
+          <ReadableDataBlock title="Eligibility answers" value={a.eligibility_answers} />
+          <ReadableDataBlock title="Profile snapshot at registration" value={a.profile_snapshot} />
           <div className="card">
             <h2>External Tournament History · All Players</h2>
             {externalHistory.length ? (
