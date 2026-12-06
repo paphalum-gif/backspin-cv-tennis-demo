@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Player } from "@/lib/players";
 import { EXPERIENCE, GENDERS, OCCUPATIONS, experienceLabel, experienceYears } from "@/lib/profile-options";
 import { dict, opt, type Lang } from "@/lib/i18n";
+import { optimizeImageUpload } from "@/lib/image-optimization";
 
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -134,9 +135,11 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
         };
         if (file) {
           const path = `${player.player_id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-          const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
+          const optimizedFile = await optimizeImageUpload(file, "profile");
+          const optimizedPath = `${player.player_id}/${Date.now()}-${optimizedFile.name}`;
+          const up = await db.storage.from("profile-photos").upload(optimizedPath, optimizedFile, { upsert: true, cacheControl: "86400" });
           if (up.error) throw up.error;
-          update.profile_photo_path = path;
+          update.profile_photo_path = optimizedPath;
         }
         const { error } = await db.from("players").update(update).eq("player_id", player.player_id);
         if (error) throw error;
