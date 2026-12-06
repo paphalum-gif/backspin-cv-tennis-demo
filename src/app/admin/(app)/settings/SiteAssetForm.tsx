@@ -52,12 +52,11 @@ export default function SiteAssetForm({ currentPath, currentUrl }: { currentPath
     try {
       await validateImage(file);
       const db = createClient();
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const optimizedFile = await optimizeImageUpload(file, "site-asset");
       const newPath = "no-tournament/" + Date.now() + "-" + optimizedFile.name;
 
       const uploaded = await db.storage.from(SITE_ASSET_BUCKET).upload(newPath, optimizedFile, {
-        cacheControl: "86400",
+        cacheControl: "3600",
         upsert: false,
       });
       if (uploaded.error) throw uploaded.error;
