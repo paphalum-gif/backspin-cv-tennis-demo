@@ -11,9 +11,9 @@ type ImageSettings = {
 const PROFILES: Record<ImageProfile, ImageSettings> = {
   // Keep tournament banners lightweight because they are displayed across public pages.
   banner: { maxWidth: 1280, maxHeight: 720, quality: 0.72, minQuality: 0.48, maxBytes: 500 * 1024 },
-  profile: { maxWidth: 640, maxHeight: 640, quality: 0.78 },
-  evidence: { maxWidth: 1600, maxHeight: 1600, quality: 0.78 },
-  "site-asset": { maxWidth: 1600, maxHeight: 900, quality: 0.78 },
+  profile: { maxWidth: 640, maxHeight: 640, quality: 0.78, minQuality: 0.55, maxBytes: 300 * 1024 },
+  evidence: { maxWidth: 1600, maxHeight: 1600, quality: 0.78, minQuality: 0.55, maxBytes: 1024 * 1024 },
+  "site-asset": { maxWidth: 1600, maxHeight: 900, quality: 0.72, minQuality: 0.5, maxBytes: 500 * 1024 },
 };
 
 function canvasToWebp(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
@@ -64,18 +64,18 @@ export async function optimizeImageUpload(file: File, profile: ImageProfile): Pr
       if (quality > minQuality) {
         quality = Math.max(minQuality, quality - 0.08);
       } else {
-        width = Math.max(640, Math.round(width * 0.85));
-        height = Math.max(360, Math.round(height * 0.85));
+        width = Math.max(1, Math.round(width * 0.85));
+        height = Math.max(1, Math.round(height * 0.85));
         if (width === canvas.width && height === canvas.height) break;
       }
     }
 
     if (!blob) throw new Error("Could not compress the image.");
     if (settings.maxBytes && blob.size > settings.maxBytes) {
-      throw new Error("This banner is still too large after compression. Please use a simpler image (target: 500 KB or less).");
+      throw new Error("This image is still too large after compression. Please use a simpler image.");
     }
 
-    const baseName = file.name.replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const baseName = (file.name.split(".").slice(0, -1).join(".") || file.name).replace(/[^a-zA-Z0-9._-]/g, "_");
     return new File([blob], baseName + ".webp", { type: "image/webp", lastModified: Date.now() });
   } finally {
     URL.revokeObjectURL(objectUrl);
