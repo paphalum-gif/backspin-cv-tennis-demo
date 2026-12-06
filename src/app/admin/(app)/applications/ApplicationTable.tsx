@@ -28,9 +28,7 @@ export default function ApplicationTable({
         <input placeholder="Search player or category" value={query} onChange={(e) => setQuery(e.target.value)} />
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
-          {REGISTRATION_STATUSES.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
+          {REGISTRATION_STATUSES.map((s) => <option key={s}>{s}</option>)}
         </select>
       </div>
       <div className="card">
@@ -38,47 +36,28 @@ export default function ApplicationTable({
           <table className="table">
             <thead>
               <tr>
-                <th>Player</th>
-                <th>Category</th>
-                <th>Eligibility</th>
-                <th>Payment</th>
-                <th>Status</th>
-                <th></th>
+                <th>Player</th><th>Category</th><th>Registered</th><th>Eligibility</th><th>Payment</th><th>Status</th><th></th>
               </tr>
             </thead>
             <tbody>
-              {rows.length ? (
-                rows.map((a) => (
-                  <tr key={a.registration_id}>
-                    <td>
-                      <b>{a.players?.name || "—"}</b>
-                      <div className="muted small">{a.players?.phone || ""}</div>
-                    </td>
-                    <td>{a.divisions?.name || "—"}</td>
-                    <td>
-                      <EligibilityBadge value={a.eligibility_result} />
-                    </td>
-                    <td>{a.payment_status || "—"}</td>
-                    <td>
-                      <StatusBadge value={a.registration_status} />
-                    </td>
-                    <td>
-                      <Link
-                        className="btn secondary"
-                        href={`/admin/applications/${a.registration_id}${tournamentId ? `?t=${tournamentId}` : ""}`}
-                      ><LinkPending />
-                        Review
-                      </Link>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6} className="empty">
-                    No applications.
+              {rows.length ? rows.map((a) => (
+                <tr key={a.registration_id}>
+                  <td>
+                    <b>{a.players?.name || "—"}</b>
+                    <div className="muted small">{a.players?.phone || ""}</div>
+                  </td>
+                  <td>{a.divisions?.name || "—"}</td>
+                  <td>{a.submitted_at ? new Date(a.submitted_at).toLocaleString("en-GB", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" }) : "—"}</td>
+                  <td><EligibilityBadge value={a.eligibility_result} /></td>
+                  <td>{a.payment_status || "—"}</td>
+                  <td><StatusBadge value={a.registration_status} /></td>
+                  <td>
+                    <Link className="btn secondary" href={`/admin/applications/${a.registration_id}${tournamentId ? `?t=${tournamentId}` : ""}`}>
+                      <LinkPending />Review
+                    </Link>
                   </td>
                 </tr>
-              )}
+              )) : <tr><td colSpan={7} className="empty">No applications.</td></tr>}
             </tbody>
           </table>
         </div>
