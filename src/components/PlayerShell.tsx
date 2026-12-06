@@ -3,13 +3,16 @@ import Image from "next/image";
 import LangToggle from "@/components/LangToggle";
 import { getI18n } from "@/lib/lang";
 import { requirePlayer } from "@/lib/current-player";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Player } from "@/lib/players";
 
 const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 
-export default async function PlayerShell({ children }: { children: React.ReactNode }) {
+export default async function PlayerShell({ children, player: suppliedPlayer, supabase: suppliedSupabase }: { children: React.ReactNode; player?: Player; supabase?: SupabaseClient }) {
   const { lang, t: d } = await getI18n();
-  const { player, supabase } = await requirePlayer();
+  const session = suppliedPlayer && suppliedSupabase ? { player: suppliedPlayer, supabase: suppliedSupabase } : await requirePlayer();
+  const { player, supabase } = session;
   const t = d.shell;
   const uploadedPhotoUrl = player.profile_photo_path
     ? (await supabase.storage.from("profile-photos").createSignedUrl(String(player.profile_photo_path), 3600)).data?.signedUrl ?? null
