@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Spinner from "@/components/Spinner";
 import { createClient } from "@/lib/supabase/client";
+import { optimizeImageUpload } from "@/lib/image-optimization";
 import { DEFAULT_NO_TOURNAMENT_IMAGE, NO_TOURNAMENT_IMAGE_KEY, SITE_ASSET_BUCKET } from "@/lib/site-settings";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -51,11 +52,11 @@ export default function SiteAssetForm({ currentPath, currentUrl }: { currentPath
     try {
       await validateImage(file);
       const db = createClient();
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const newPath = "no-tournament/" + Date.now() + "-" + safeName;
+      const optimizedFile = await optimizeImageUpload(file, "site-asset");
+      const newPath = "no-tournament/" + Date.now() + "-" + optimizedFile.name;
 
-      const uploaded = await db.storage.from(SITE_ASSET_BUCKET).upload(newPath, file, {
-        cacheControl: "3600",
+      const uploaded = await db.storage.from(SITE_ASSET_BUCKET).upload(newPath, optimizedFile, {
+        cacheControl: "86400",
         upsert: false,
       });
       if (uploaded.error) throw uploaded.error;
