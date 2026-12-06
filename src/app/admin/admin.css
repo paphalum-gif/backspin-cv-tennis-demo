@@ -55,3 +55,54 @@
   .detail, .grid2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } .admin .top { flex-direction: column; } }
+
+
+/* Application review: keep long profile fields inside the admin content width. */
+.admin-main {
+  width: min(100%, 1400px);
+  min-width: 0;
+}
+.admin .detail {
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+  min-width: 0;
+}
+.admin .detail > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin .detail .card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.admin .detail .row {
+  min-width: 0;
+  align-items: flex-start;
+}
+.admin .detail .row > b {
+  flex: 0 1 38%;
+  min-width: 120px;
+}
+.admin .detail .row > span {
+  flex: 1 1 62%;
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.admin .detail pre,
+.admin .detail code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (max-width: 900px) {
+  .admin-main { width: 100%; }
+  .admin .detail { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .admin-main { padding: 16px 12px; }
+  .admin .detail .row { flex-direction: column; gap: 4px; }
+  .admin .detail .row > b,
+  .admin .detail .row > span { flex: 1 1 auto; width: 100%; min-width: 0; text-align: left; }
+}
