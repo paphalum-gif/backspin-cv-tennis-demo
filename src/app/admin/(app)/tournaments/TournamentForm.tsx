@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Division, Tournament } from "@/lib/admin/types";
 import { DEFAULT_RULES } from "@/lib/tournaments";
+import { optimizeImageUpload } from "@/lib/image-optimization";
 
 const MAX_BANNER_BYTES = 5 * 1024 * 1024;
 const BANNER_ASPECT_RATIO = 16 / 9;
@@ -170,8 +171,9 @@ export default function TournamentForm({ tournament, divisions, currentBannerUrl
     previousPath?: string | null,
   ) {
     await validateBanner(file);
-    const path = `${tournamentId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    const up = await db.storage.from(BANNER_BUCKET).upload(path, file, { upsert: false, cacheControl: "3600" });
+    const optimizedFile = await optimizeImageUpload(file, "banner");
+    const path = `${tournamentId}/${Date.now()}-${optimizedFile.name}`;
+    const up = await db.storage.from(BANNER_BUCKET).upload(path, optimizedFile, { upsert: false, cacheControl: "86400" });
     if (up.error) throw up.error;
 
     const saved = await db

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getCachedSignedUrl } from "@/lib/storage-signed-url-cache";
 
 export const NO_TOURNAMENT_IMAGE_KEY = "no_tournament_image_path";
 export const DEFAULT_NO_TOURNAMENT_IMAGE = "/no-tournament.svg";
@@ -13,10 +14,7 @@ export async function getNoTournamentImageUrl(db: SupabaseClient) {
 
   if (error || !data?.value) return DEFAULT_NO_TOURNAMENT_IMAGE;
 
-  const { data: signed, error: signedError } = await db
-    .storage
-    .from(SITE_ASSET_BUCKET)
-    .createSignedUrl(String(data.value), 3600);
+  const signedUrl = await getCachedSignedUrl(db, SITE_ASSET_BUCKET, String(data.value), 3600, "shared-site-assets");
 
-  return signedError || !signed?.signedUrl ? DEFAULT_NO_TOURNAMENT_IMAGE : signed.signedUrl;
+  return signedUrl ?? DEFAULT_NO_TOURNAMENT_IMAGE;
 }

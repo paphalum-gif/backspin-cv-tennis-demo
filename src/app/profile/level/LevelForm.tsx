@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { optimizeImageUpload } from "@/lib/image-optimization";
 import { RECALCULATED_METHODS, SELF_LEVELS, resolveLevel } from "@/lib/profile-options";
 import { dict, type Lang } from "@/lib/i18n";
 import LinkPending from "@/components/LinkPending";
@@ -65,8 +66,9 @@ export default function LevelForm({
         if (selfChanged) update.self_level_answered_at = new Date().toISOString();
         if (isUnknown || evidence === "none") update.level_evidence_path = null;
         if (!isUnknown && evidence === "upload" && file) {
-          const path = `${playerId}/level-evidence-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-          const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
+          const optimizedFile = await optimizeImageUpload(file, "evidence");
+          const path = `${playerId}/level-evidence-${Date.now()}-${optimizedFile.name}`;
+          const up = await db.storage.from("profile-photos").upload(path, optimizedFile, { upsert: true, cacheControl: "3600" });
           if (up.error) throw up.error;
           update.level_evidence_path = path;
         }

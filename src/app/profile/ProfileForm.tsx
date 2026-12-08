@@ -6,6 +6,7 @@ import RequiredLabel from "@/components/RequiredLabel";
 import { useRouter } from "next/navigation";
 import { useForm, type RegisterOptions } from "react-hook-form";
 import { createClient } from "@/lib/supabase/client";
+import { optimizeImageUpload } from "@/lib/image-optimization";
 import type { Player } from "@/lib/players";
 import { EXPERIENCE, GENDERS, OCCUPATIONS, experienceLabel, experienceYears } from "@/lib/profile-options";
 import { dict, opt, type Lang } from "@/lib/i18n";
@@ -133,8 +134,9 @@ export default function ProfileForm({ player, fallbackEmail, photoUrl, lang }: {
           updated_at: new Date().toISOString(),
         };
         if (file) {
-          const path = `${player.player_id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-          const up = await db.storage.from("profile-photos").upload(path, file, { upsert: true });
+          const optimizedFile = await optimizeImageUpload(file, "profile");
+          const path = `${player.player_id}/${Date.now()}-${optimizedFile.name}`;
+          const up = await db.storage.from("profile-photos").upload(path, optimizedFile, { upsert: true, cacheControl: "3600" });
           if (up.error) throw up.error;
           update.profile_photo_path = path;
         }
