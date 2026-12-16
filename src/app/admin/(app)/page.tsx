@@ -2,6 +2,7 @@ import Link from "next/link";
 import LinkPending from "@/components/LinkPending";
 import { listTournaments, loadTournamentData, pickTournament, requireAdmin } from "@/lib/admin/server";
 import { money } from "@/lib/admin/types";
+import { ACTIVE_STATUSES } from "@/lib/tournaments";
 import TournamentPicker from "./TournamentPicker";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
@@ -69,7 +70,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   {data.divisions.length ? (
                     data.divisions.map((d) => {
                       const rows = apps.filter((x) => x.division_id === d.division_id);
-                      const used = rows.filter((x) => x.registration_status !== "WAITING_LIST").length;
+                      const used = rows.filter((x) => ACTIVE_STATUSES.includes(x.registration_status)).length;
                       const available = Math.max(0, Number(d.capacity || 0) - used);
                       return (
                         <tr key={d.division_id}>
